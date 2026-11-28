@@ -164,7 +164,7 @@ export default function ShareStudio() {
       await new Promise((res) => setTimeout(res, 30));
       const pages = drawReportPages(m, r.from, r.to, r.label);
       const jpegs = await Promise.all(pages.map(async (c) => ({ jpeg: new Uint8Array(await (await canvasToBlob(c, 'image/jpeg', 0.9)).arrayBuffer()), width: c.width, height: c.height })));
-      await saveBlob(buildPdf(jpegs), `SoundArchive-报告-${stamp()}.pdf`);
+      await saveBlob(buildPdf(jpegs), `SoundArchive-report-${stamp()}.pdf`);
       showToast('PDF 报告已在本机生成', 'good');
     } catch {
       showToast('PDF 生成失败', 'warn');
@@ -178,10 +178,10 @@ export default function ShareStudio() {
     try {
       const payload = makePayload(m.dataset, m.profiles, prefs);
       if (kind === 'json') {
-        await saveBlob(new Blob([JSON.stringify(payload)], { type: 'application/json' }), `SoundArchive-备份-${stamp()}.json`);
+        await saveBlob(new Blob([JSON.stringify(payload)], { type: 'application/json' }), `SoundArchive-backup-${stamp()}.json`);
       } else {
         const bytes = await encodeBackup(payload, pwOn && pw ? pw : undefined);
-        await saveBlob(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }), `SoundArchive-${stamp()}${pwOn && pw ? '-加密' : ''}.soundarchive`);
+        await saveBlob(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }), `SoundArchive-${stamp()}${pwOn && pw ? '-encrypted' : ''}.soundarchive`);
       }
       showToast('备份已导出到本机', 'good');
     } catch {
@@ -282,8 +282,8 @@ export default function ShareStudio() {
           <SectionTitle title={<span className="text-[21px]">报告与数据</span>} subtitle={`时间范围：${r.label}`} />
           <div className="space-y-3">
             <ExportRow icon="file" title="PDF 报告" desc="两页 A4：总览、设备、趋势、时段与音频暴露。" action={<Button size="sm" disabled={!!busy} onClick={() => void exportPdf()} data-testid="export-pdf">{busy === 'pdf' ? '生成中…' : '生成 PDF'}</Button>} />
-            <ExportRow icon="grid" title="每日统计 CSV" desc="每天的全部耳机时长、等效音量与各设备时长。" action={<Button size="sm" onClick={() => void saveBlob(dailyCsv(m, r.from, r.to), `SoundArchive-每日统计-${stamp()}.csv`)} data-testid="export-csv">导出</Button>} />
-            <ExportRow icon="headphones" title="设备汇总 CSV" desc="每副耳机的时长、天数、音量、购买成本。" action={<Button size="sm" onClick={() => void saveBlob(deviceSummaryCsv(m, r.from, r.to), `SoundArchive-设备汇总-${stamp()}.csv`)}>导出</Button>} />
+            <ExportRow icon="grid" title="每日统计 CSV" desc="每天的全部耳机时长、等效音量与各设备时长。" action={<Button size="sm" onClick={() => void saveBlob(dailyCsv(m, r.from, r.to), `SoundArchive-daily-${stamp()}.csv`)} data-testid="export-csv">导出</Button>} />
+            <ExportRow icon="headphones" title="设备汇总 CSV" desc="每副耳机的时长、天数、音量、购买成本。" action={<Button size="sm" onClick={() => void saveBlob(deviceSummaryCsv(m, r.from, r.to), `SoundArchive-devices-${stamp()}.csv`)}>导出</Button>} />
             <ExportRow
               icon="database"
               title="原始耳机记录 CSV"
@@ -293,7 +293,7 @@ export default function ShareStudio() {
                   <label className="flex items-center gap-1.5 text-[12px] text-fg2">
                     <input type="checkbox" checked={rawOk} onChange={(e) => setRawOk(e.target.checked)} /> 我了解
                   </label>
-                  <Button size="sm" disabled={!rawOk} onClick={() => void saveBlob(recordsCsv(m), `SoundArchive-原始记录-${stamp()}.csv`)}>
+                  <Button size="sm" disabled={!rawOk} onClick={() => void saveBlob(recordsCsv(m), `SoundArchive-records-${stamp()}.csv`)}>
                     导出
                   </Button>
                 </div>

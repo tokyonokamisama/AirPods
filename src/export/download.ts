@@ -3,7 +3,9 @@
  * (or, on iOS, optionally to the system share sheet so they can be saved to Files / Photos).
  * Nothing is uploaded.
  */
+/** File names are kept ASCII: some browsers ignore `download` names with non-ASCII characters. */
 export async function saveBlob(blob: Blob, filename: string, preferShare = false): Promise<'shared' | 'downloaded'> {
+  filename = filename.replace(/[^\w.-]+/g, '-');
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (preferShare && nav.share && nav.canShare) {
     try {

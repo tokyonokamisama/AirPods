@@ -44,13 +44,27 @@ export default function Replay({ year }: { year?: number }) {
       { root: el, threshold: 0.55 },
     );
     el.querySelectorAll('[data-act]').forEach((n) => io.observe(n));
+    // Navigate by target act index (not scrollBy): rapid key presses during a smooth scroll
+    // would otherwise start from an intermediate position and snap back.
+    let target = Math.round(el.scrollTop / Math.max(1, el.clientHeight));
+    const total = el.querySelectorAll('[data-act]').length;
+    const go = (d: number) => {
+      const cur = Math.round(el.scrollTop / Math.max(1, el.clientHeight));
+      if (Math.abs(cur - target) > 1) target = cur;
+      target = Math.max(0, Math.min(total - 1, target + d));
+      el.scrollTo({ top: target * el.clientHeight, behavior: 'smooth' });
+    };
     const onKey = (e: KeyboardEvent) => {
       if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
         e.preventDefault();
-        el.scrollBy({ top: el.clientHeight, behavior: 'smooth' });
+        go(1);
       } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
         e.preventDefault();
-        el.scrollBy({ top: -el.clientHeight, behavior: 'smooth' });
+        go(-1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        target = 0;
+        go(0);
       } else if (e.key === 'Escape') navigate('overview');
     };
     window.addEventListener('keydown', onKey);
