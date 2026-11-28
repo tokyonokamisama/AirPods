@@ -28,6 +28,7 @@ SoundArchive 是一个**本地优先（Local‑First）**的私人耳机聆听�
 | 解析引擎 | Web Worker 内流式读取 → 流式解压 → 专用 SAX 风格扫描器；只提取 `HKQuantityTypeIdentifierHeadphoneAudioExposure` 与耳机音频暴露事件；防 ZIP 炸弹、路径穿越、XXE / 实体膨胀 |
 | 统计 | 同设备重叠区间合并、跨设备时间并集、跨午夜/跨整点拆分、按记录自身 UTC 偏移计算本地时间（含夏令时）、去重与增量合并、能量平均 Leq、WHO‑ITU 7 日剂量 |
 | 设备识别 | 解析 HKDevice 字段（名称、制造商、型号代码、硬件、标识符指纹），分级可信度；不确定时显示「代数未知」/「未知设备」；支持重命名、合并、拆分、手动指定型号、排除 |
+| 产品图片 | AirPods 全系使用 Apple 官网产品图（本地打包）；只有能确定具体型号时才显示照片，否则显示通用示意图 |
 | 页面 | 总览、耳机档案（含 AirPods Max 配色展示、照片、购买信息）、聆听分析（趋势 / 日历 / 习惯 / 对比 / 音量与听力）、Replay 年度回顾（十幕）、成就、分享与导出、数据与隐私中心、设置 |
 | 导出 | 分享卡片 PNG / JPEG（9:16 · 3:4 · 1:1 · 16:9，可逐项隐藏信息）、PDF 报告、每日统计 / 设备汇总 / 原始记录 CSV、`.soundarchive` 与 JSON 备份——全部本地生成 |
 | 存储 | 默认临时模式（不持久化）；可选本地档案模式（IndexedDB）；一键清除全部本地数据 |
@@ -101,7 +102,7 @@ src/
   sw/          Service Worker 模板（构建时注入预缓存清单）
 tools/         零依赖本地服务器（Node / PowerShell）
 scripts/       网络审计、合成数据生成、图标生成、性能基准、发布打包
-tests/unit/    Vitest（70 项）      tests/e2e/   Playwright（38 项）
+tests/unit/    Vitest（72 项）      tests/e2e/   Playwright（38 项）
 docs/          全部文档
 release/       离线发布包
 ```
@@ -136,6 +137,6 @@ release/       离线发布包
 - 健康 App 记录的是**耳机音频暴露样本**，不是蓝牙连接时长或佩戴时长。本应用中的时长一律称为「累计记录聆听时长」。
 - 音频暴露数据反映播放音量估算，**不代表听力水平，不能用于医学诊断**。
 - 开发与测试**只使用了人工合成的数据**。解析器依据公开的导出结构与 HealthKit 文档编写；AirPods 记录中 `device` 字段的确切格式在公开资料中没有找到样例，解析器因此按「宽容解析 + 分级可信度」设计。请参阅 [已知问题](docs/KNOWN_ISSUES.md)。
-- SoundArchive 是独立开源项目，与 Apple Inc. 无任何关联。耳机插图均为原创示意图。
+- SoundArchive 是独立开源项目，与 Apple Inc. 无任何关联。AirPods 产品图片取自 Apple 官网（`public/products/`），版权归 Apple Inc. 所有，**不在 MIT 许可范围内**，随项目本地打包、运行时不联网加载；Beats、Sony、Bose 及无法确定型号的设备使用原创示意图。
 
 许可证：MIT

@@ -179,7 +179,12 @@ function DeviceDetail({ index }: { index: number }) {
                   ))}
                 </div>
               )}
-              {isMax && !p.image && <div className="mt-2 text-[12px] text-fg3">{MAX_COLORS.find((c) => c.id === p.maxColor)?.name ?? '选择你的机身配色'}</div>}
+              {isMax && !p.image && (
+                <div className="mt-2 text-[12px] text-fg3">
+                  {MAX_COLORS.find((c) => c.id === p.maxColor)?.name ?? '选择你的机身配色'}
+                  {MAX_COLORS.find((c) => c.id === p.maxColor)?.photo === false && ' · 该配色暂无官方产品图，显示示意图'}
+                </div>
+              )}
             </div>
           </div>
         </Card>

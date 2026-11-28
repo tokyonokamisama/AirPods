@@ -40,7 +40,7 @@ test.describe('Privacy guarantees', () => {
     // Anything fetched after load must be a static app asset (lazy chunk / worker / icon), never data.
     for (const r of after) {
       if (r.url.startsWith('data:') || r.url.startsWith('blob:')) continue;
-      expect(r.url).toMatch(/^http:\/\/localhost:4173\/(assets\/[\w.-]+\.(js|css)|icons\/[\w.-]+\.(png|svg)|manifest\.webmanifest|sw\.js|)(\?.*)?(#.*)?$/);
+      expect(r.url).toMatch(/^http:\/\/localhost:4173\/(assets\/[\w.-]+\.(js|css)|icons\/[\w.-]+\.(png|svg)|products\/[\w.-]+\.webp|manifest\.webmanifest|sw\.js|)(\?.*)?(#.*)?$/);
     }
   });
 

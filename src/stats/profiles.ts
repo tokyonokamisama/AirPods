@@ -83,7 +83,7 @@ export function reconcileProfiles(devices: RawDevice[], existing: DeviceProfile[
       confidence: ident.confidence,
       evidence: ident.evidence,
       color,
-      maxColor: MODEL_BY_ID[ident.modelId]?.family === 'airpods-max' ? 'silver' : undefined,
+      maxColor: MODEL_BY_ID[ident.modelId]?.family === 'airpods-max' ? 'midnight' : undefined,
     });
     assigned.add(d.key);
   }

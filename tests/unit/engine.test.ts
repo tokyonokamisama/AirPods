@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { strToU8 } from 'fflate';
 import { formatHealthDate, localDay, parseHealthDate } from '../../src/engine/dates';
 import { parseDeviceString } from '../../src/engine/deviceString';
-import { identifyDevice } from '../../src/engine/catalog';
+import { identifyDevice, productPhoto } from '../../src/engine/catalog';
 import { HealthXmlScanner, decodeEntities } from '../../src/engine/healthXml';
 import { ImportError, HEADPHONE_TYPE } from '../../src/engine/types';
 import { bufferByteSource, listZipEntries } from '../../src/engine/zip';
@@ -96,6 +96,30 @@ describe('identification', () => {
     expect(identifyDevice({ manufacturer: 'Apple Inc.', missing: false }).modelId).toBe('unknown');
     expect(identifyDevice({ name: 'JBL Tune', missing: false }).modelId).toBe('bluetooth-generic');
     expect(identifyDevice({ name: 'Sony WF-1000XM4', missing: false }).modelId).toBe('sony-generic');
+  });
+});
+
+describe('official product photos', () => {
+  it('shows a photo only when it depicts the identified product', () => {
+    expect(productPhoto('airpods-pro-2', 'high')).toBe('airpods-pro-2');
+    expect(productPhoto('airpods-pro-3', 'low')).toBe('airpods-pro-3'); // Pro family look is shared
+    expect(productPhoto('airpods-3', 'medium')).toBe('airpods-3');
+    expect(productPhoto('airpods-5', 'medium')).toBe('airpods-5');
+    // Generation unknown → AirPods 2/3/4 look different → no photo.
+    expect(productPhoto('airpods-2', 'low')).toBeNull();
+    expect(productPhoto('unknown', 'unknown')).toBeNull();
+    expect(productPhoto('airpods-pro-2', 'unknown')).toBeNull();
+    // Third-party devices never get an Apple photo.
+    expect(productPhoto('sony-generic', 'low')).toBeNull();
+    expect(productPhoto('beats-studio-buds', 'high')).toBeNull();
+    // AirPods Max: photo per colour, only for colours Apple currently photographs.
+    expect(productPhoto('airpods-max', 'high', 'orange')).toBe('airpods-max-orange');
+    expect(productPhoto('airpods-max', 'high')).toBe('airpods-max-midnight');
+    expect(productPhoto('airpods-max', 'high', 'silver')).toBeNull();
+  });
+  it('recognises new models by name', () => {
+    expect(identifyDevice({ name: 'AirPods Max 2', missing: false }).modelId).toBe('airpods-max-2');
+    expect(identifyDevice({ name: 'AirPods 5', missing: false }).modelId).toBe('airpods-5');
   });
 });
 

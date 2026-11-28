@@ -4,8 +4,18 @@
  * specific product — never a wrong model.
  */
 import { motion } from 'motion/react';
-import { useId, type CSSProperties, forwardRef } from 'react';
-import { MAX_COLORS, MODEL_BY_ID, type DeviceForm } from '../engine/catalog';
+import { useId, useState, type CSSProperties, forwardRef } from 'react';
+import { MAX_COLORS, MODEL_BY_ID, productPhoto, type DeviceForm } from '../engine/catalog';
+
+export function productPhotoUrl(name: string): string {
+  return `${import.meta.env.BASE_URL}products/${name}.webp`;
+}
+
+/** URL of the official product photo for a device, or null when the illustration is used. */
+export function photoUrlFor(modelId: string, confidence?: string, maxColor?: string): string | null {
+  const p = productPhoto(modelId, confidence, maxColor);
+  return p ? productPhotoUrl(p) : null;
+}
 
 interface ArtProps {
   modelId: string;
@@ -34,6 +44,30 @@ export const DeviceArt = forwardRef<SVGSVGElement, ArtProps>(function DeviceArt(
   const id = sid(useId());
   const form = formFor(modelId, confidence);
   const model = MODEL_BY_ID[modelId] ?? MODEL_BY_ID.unknown;
+  const photo = photoUrlFor(modelId, confidence, maxColor);
+  // If the bundled photo is missing (e.g. public/products/ removed), fall back to the illustration.
+  const [failed, setFailed] = useState<string | null>(null);
+  if (photo && failed !== photo) {
+    const img = (
+      <img
+        src={photo}
+        alt={`${model.name}`}
+        width={typeof size === 'number' ? size : undefined}
+        height={typeof size === 'number' ? size : undefined}
+        draggable={false}
+        decoding="async"
+        onError={() => setFailed(photo)}
+        className={className}
+        style={{ width: size, height: size, objectFit: 'contain', filter: 'drop-shadow(0 18px 28px rgba(0,0,0,0.28))', ...style }}
+      />
+    );
+    if (!float) return img;
+    return (
+      <motion.div className="inline-block" animate={{ y: [0, -8, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
+        {img}
+      </motion.div>
+    );
+  }
   const svg = (
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width={size} height={size} className={className} style={style} role="img" aria-label={`${model.name} 示意图`}>
       {form === 'over-ear' && <OverEar id={id} colorId={maxColor} tint={model.family === 'airpods-max' ? undefined : tint ?? model.color} />}

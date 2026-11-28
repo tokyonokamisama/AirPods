@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useApp } from '../store/app';
 import { q, useModel, useRange } from '../store/model';
 import { Button, Card, Field, Note, SectionTitle, Segmented, Toggle, cx } from '../ui/primitives';
-import { DeviceArt } from '../ui/DeviceArt';
+import { DeviceArt, photoUrlFor } from '../ui/DeviceArt';
 import { Icon } from '../ui/Icon';
 import { RATIO_SIZE, drawReportPages, drawShareCard, loadImage, readCardTheme, svgToImage, type CardContent, type Ratio } from '../export/render';
 import { canShareFiles, canvasToBlob, saveBlob, stamp } from '../export/download';
@@ -121,7 +121,11 @@ export default function ShareStudio() {
           if (artProfile.image) {
             art = await loadImage(artProfile.image);
             photo = true;
-          } else if (artRef.current) art = await svgToImage(artRef.current);
+          } else {
+            const official = photoUrlFor(artProfile.modelId, artProfile.confidence, artProfile.maxColor);
+            if (official) art = await loadImage(official);
+            else if (artRef.current) art = await svgToImage(artRef.current);
+          }
         } catch {
           art = null;
         }

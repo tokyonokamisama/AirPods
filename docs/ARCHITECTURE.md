@@ -135,6 +135,13 @@ export.zip
    - 都无法判断 → 「未知设备」/「其他蓝牙耳机」，**绝不编造具体型号**。
 4. 用户可以重命名、手动指定型号（标记为「用户指定」）、合并、拆分（最细到原始设备）、排除。
 
+### 3.5 产品图片
+
+- AirPods 产品图取自 apple.com/airpods/compare（透明背景 PNG，按页面 CSS 选择器确认对应型号），裁边后转为 WebP 存放在 `public/products/`（共约 426 KB），由 Service Worker 预缓存，运行时不联网。版权归 Apple，见 `public/products/NOTICE.txt`。
+- 显示规则（`productPhoto()`，有单元测试）：只有能确定具体产品时才用照片。「AirPods（代数未知）」因各代外观不同而显示示意图；AirPods Pro / Max 系列外观一致，仅确定系列时也可用系列照片；AirPods 第一代与第二代外观相同共用照片；AirPods Pro 第一代使用外观接近的 Pro 2 照片。
+- AirPods Max 有官方照片的配色：午夜色、星光色、蓝色、紫色、橙色；第一代的深空灰、银色、天蓝色、粉色、绿色目前官网没有图片，显示示意图。
+- Beats（apple.com 已无 Beats 页面）、Sony、Bose、未知设备使用原创示意图。用户也可以为任意耳机导入自己的照片（只保存在本机）。
+
 ## 4. 数据模型
 
 - **列式记录表 `RecordTable`**：`start/end`(Float64)、`value`(Float32)、`tz`(Int16)、`device/source`(Uint16)、`flags`(Uint8)。每条约 27 字节，100 万条约 27 MB，可零拷贝从 Worker 转移。

@@ -55,7 +55,7 @@ export function Landing() {
 
         <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }} className="relative my-8 flex items-end justify-center gap-2 sm:my-12">
           <DeviceArt modelId="airpods-pro-2" size={150} float className="-mr-6 hidden sm:block" />
-          <DeviceArt modelId="airpods-max" maxColor="sky-blue" size={250} float />
+          <DeviceArt modelId="airpods-max" maxColor="blue" size={250} float />
           <DeviceArt modelId="airpods-3" size={150} float className="-ml-6 hidden sm:block" />
         </motion.div>
 
@@ -159,7 +159,7 @@ export function Landing() {
         <p className="mt-4">
           健康 App 记录的是「耳机音频暴露」样本，并非蓝牙连接或佩戴时长；本应用中的时长均为「累计记录聆听时长」。音频暴露统计不能用于医学诊断。
           <br />
-          SoundArchive 是独立的开源项目，与 Apple Inc. 无任何关联。AirPods、Apple Health 等为其各自所有者的商标；耳机插图均为原创示意图。
+          SoundArchive 是独立的开源项目，与 Apple Inc. 无任何关联。AirPods、Apple Health 等为其各自所有者的商标。AirPods 产品图片来自 Apple 官网，版权归 Apple Inc. 所有；其他耳机为示意图。
         </p>
       </footer>
       <div className={cx('h-2')} />

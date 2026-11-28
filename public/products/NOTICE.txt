@@ -1,0 +1,6 @@
+AirPods product images in this folder are © Apple Inc.
+
+Source: https://www.apple.com/airpods/compare/ (retrieved 2026-11-28; trimmed and converted to WebP).
+They are bundled locally so the app never loads anything from the network at runtime.
+These images are NOT covered by the project's MIT licence. AirPods is a trademark of Apple Inc.
+SoundArchive is an independent project and is not affiliated with or endorsed by Apple.

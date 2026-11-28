@@ -46,11 +46,17 @@ export default function Replay({ year }: { year?: number }) {
     el.querySelectorAll('[data-act]').forEach((n) => io.observe(n));
     // Navigate by target act index (not scrollBy): rapid key presses during a smooth scroll
     // would otherwise start from an intermediate position and snap back.
-    let target = Math.round(el.scrollTop / Math.max(1, el.clientHeight));
+    // While keys are pressed in quick succession keep the stored target (smooth scrolling may
+    // lag behind, especially on a busy device); after a pause, resync with the real position
+    // so manual swipes / wheel scrolling are respected.
+    const idx = () => Math.round(el.scrollTop / Math.max(1, el.clientHeight));
+    let target = idx();
+    let lastKey = 0;
     const total = el.querySelectorAll('[data-act]').length;
     const go = (d: number) => {
-      const cur = Math.round(el.scrollTop / Math.max(1, el.clientHeight));
-      if (Math.abs(cur - target) > 1) target = cur;
+      const now = Date.now();
+      if (now - lastKey > 1000) target = idx();
+      lastKey = now;
       target = Math.max(0, Math.min(total - 1, target + d));
       el.scrollTo({ top: target * el.clientHeight, behavior: 'smooth' });
     };

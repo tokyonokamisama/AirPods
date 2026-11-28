@@ -22,5 +22,8 @@ SOFTWARE.
 
 AirPods, Apple Health, HealthKit and Beats are trademarks of Apple Inc. Sony and
 Bose are trademarks of their respective owners. SoundArchive is an independent
-project and is not affiliated with, endorsed or sponsored by any of them. All
-headphone illustrations in this project are original drawings.
+project and is not affiliated with, endorsed or sponsored by any of them.
+
+EXCEPTION: the AirPods product photos in public/products/ are © Apple Inc., taken
+from apple.com, and are NOT licensed under the MIT licence above (see
+public/products/NOTICE.txt). All other headphone illustrations are original drawings.

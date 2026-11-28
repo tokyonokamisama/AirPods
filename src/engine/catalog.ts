@@ -24,20 +24,24 @@ export interface ModelInfo {
   verified: boolean;
   /** Default illustration color. */
   color: string;
+  /** Official Apple product photo (public/products/), when one exists for this model's look. */
+  photo?: string;
 }
 
 export const MODELS: ModelInfo[] = [
-  { id: 'airpods-1', name: 'AirPods（第一代）', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['2002'], modelNumbers: ['A1523', 'A1722'], verified: true, color: '#f2f2f4' },
-  { id: 'airpods-2', name: 'AirPods（第二代）', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['200f'], modelNumbers: ['A2031', 'A2032'], verified: true, color: '#f2f2f4' },
-  { id: 'airpods-3', name: 'AirPods（第三代）', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['2013'], modelNumbers: ['A2564', 'A2565'], verified: true, color: '#f2f2f4' },
-  { id: 'airpods-4', name: 'AirPods 4', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['2019'], modelNumbers: ['A3050', 'A3053', 'A3054'], verified: false, color: '#f2f2f4' },
-  { id: 'airpods-4-anc', name: 'AirPods 4（主动降噪款）', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['201b'], modelNumbers: ['A3055', 'A3056', 'A3057'], verified: false, color: '#f2f2f4' },
-  { id: 'airpods-pro-1', name: 'AirPods Pro（第一代）', brand: 'Apple', family: 'airpods-pro', form: 'stem-pro', pids: ['200e'], modelNumbers: ['A2083', 'A2084'], verified: true, color: '#f2f2f4' },
-  { id: 'airpods-pro-2', name: 'AirPods Pro（第二代）', brand: 'Apple', family: 'airpods-pro', form: 'stem-pro', pids: ['2014'], modelNumbers: ['A2698', 'A2699', 'A2931'], verified: true, color: '#f2f2f4' },
-  { id: 'airpods-pro-2-usbc', name: 'AirPods Pro（第二代，USB‑C）', brand: 'Apple', family: 'airpods-pro', form: 'stem-pro', pids: ['2024'], modelNumbers: ['A3047', 'A3048', 'A3049'], verified: true, color: '#f2f2f4' },
-  { id: 'airpods-pro-3', name: 'AirPods Pro 3', brand: 'Apple', family: 'airpods-pro', form: 'stem-pro', pids: ['2027'], verified: false, color: '#f2f2f4' },
+  { id: 'airpods-1', name: 'AirPods（第一代）', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['2002'], modelNumbers: ['A1523', 'A1722'], verified: true, color: '#f2f2f4', photo: 'airpods-2' },
+  { id: 'airpods-2', name: 'AirPods（第二代）', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['200f'], modelNumbers: ['A2031', 'A2032'], verified: true, color: '#f2f2f4', photo: 'airpods-2' },
+  { id: 'airpods-3', name: 'AirPods（第三代）', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['2013'], modelNumbers: ['A2564', 'A2565'], verified: true, color: '#f2f2f4', photo: 'airpods-3' },
+  { id: 'airpods-4', name: 'AirPods 4', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['2019'], modelNumbers: ['A3050', 'A3053', 'A3054'], verified: false, color: '#f2f2f4', photo: 'airpods-4' },
+  { id: 'airpods-4-anc', name: 'AirPods 4（主动降噪款）', brand: 'Apple', family: 'airpods', form: 'stem', pids: ['201b'], modelNumbers: ['A3055', 'A3056', 'A3057'], verified: false, color: '#f2f2f4', photo: 'airpods-4' },
+  { id: 'airpods-5', name: 'AirPods 5', brand: 'Apple', family: 'airpods', form: 'stem', verified: false, color: '#f2f2f4', photo: 'airpods-5' },
+  { id: 'airpods-pro-1', name: 'AirPods Pro（第一代）', brand: 'Apple', family: 'airpods-pro', form: 'stem-pro', pids: ['200e'], modelNumbers: ['A2083', 'A2084'], verified: true, color: '#f2f2f4', photo: 'airpods-pro-2' },
+  { id: 'airpods-pro-2', name: 'AirPods Pro（第二代）', brand: 'Apple', family: 'airpods-pro', form: 'stem-pro', pids: ['2014'], modelNumbers: ['A2698', 'A2699', 'A2931'], verified: true, color: '#f2f2f4', photo: 'airpods-pro-2' },
+  { id: 'airpods-pro-2-usbc', name: 'AirPods Pro（第二代，USB‑C）', brand: 'Apple', family: 'airpods-pro', form: 'stem-pro', pids: ['2024'], modelNumbers: ['A3047', 'A3048', 'A3049'], verified: true, color: '#f2f2f4', photo: 'airpods-pro-2' },
+  { id: 'airpods-pro-3', name: 'AirPods Pro 3', brand: 'Apple', family: 'airpods-pro', form: 'stem-pro', pids: ['2027'], verified: false, color: '#f2f2f4', photo: 'airpods-pro-3' },
   { id: 'airpods-max', name: 'AirPods Max', brand: 'Apple', family: 'airpods-max', form: 'over-ear', pids: ['200a'], modelNumbers: ['A2096'], verified: true, color: '#c9c4bd' },
   { id: 'airpods-max-usbc', name: 'AirPods Max（USB‑C）', brand: 'Apple', family: 'airpods-max', form: 'over-ear', pids: ['201f'], modelNumbers: ['A3184'], verified: false, color: '#c9c4bd' },
+  { id: 'airpods-max-2', name: 'AirPods Max 2', brand: 'Apple', family: 'airpods-max', form: 'over-ear', verified: false, color: '#c9c4bd' },
   { id: 'earpods', name: 'EarPods', brand: 'Apple', family: 'earpods', form: 'wired', verified: true, color: '#f5f5f7' },
   { id: 'beats-powerbeats3', name: 'Powerbeats3', brand: 'Beats', family: 'beats', form: 'in-ear', pids: ['2003'], verified: true, color: '#2b2b2e' },
   { id: 'beats-x', name: 'BeatsX', brand: 'Beats', family: 'beats', form: 'in-ear', pids: ['2005'], verified: true, color: '#2b2b2e' },
@@ -61,18 +65,22 @@ export const MODELS: ModelInfo[] = [
 
 export const MODEL_BY_ID: Record<string, ModelInfo> = Object.fromEntries(MODELS.map((m) => [m.id, m]));
 
-/** AirPods Max shell colours for the showcase (descriptive names, not trademarks). */
+/**
+ * AirPods Max shell colours. The first five have official Apple product photos
+ * (public/products/airpods-max-<id>.webp, from apple.com/airpods/compare); the remaining
+ * first-generation colours have no current official photo and fall back to the illustration.
+ */
 export const MAX_COLORS = [
-  { id: 'space-gray', name: '深空灰', shell: '#5b5d61', cushion: '#3a3b3e', accent: '#2c2d30' },
-  { id: 'silver', name: '银色', shell: '#d9d7d2', cushion: '#f1efe9', accent: '#bdbbb5' },
-  { id: 'sky-blue', name: '天蓝色', shell: '#a9bfcd', cushion: '#d9e6ea', accent: '#8aa3b2' },
-  { id: 'pink', name: '粉色', shell: '#e8c4bd', cushion: '#f2d9d3', accent: '#d2a59c' },
-  { id: 'green', name: '绿色', shell: '#a7b5a0', cushion: '#d8e3cf', accent: '#8b9b84' },
-  { id: 'midnight', name: '午夜色', shell: '#3b4150', cushion: '#2b303b', accent: '#252933' },
-  { id: 'starlight', name: '星光色', shell: '#e3dccf', cushion: '#f3eee4', accent: '#cbc2b1' },
-  { id: 'blue', name: '蓝色', shell: '#7f9bbd', cushion: '#bccce0', accent: '#6681a3' },
-  { id: 'purple', name: '紫色', shell: '#b8a7c9', cushion: '#ddd2e8', accent: '#9e8bb1' },
-  { id: 'orange', name: '橙色', shell: '#e8a77f', cushion: '#f3cfb6', accent: '#d08d63' },
+  { id: 'midnight', name: '午夜色', shell: '#3b4150', cushion: '#2b303b', accent: '#252933', photo: true },
+  { id: 'starlight', name: '星光色', shell: '#e3dccf', cushion: '#f3eee4', accent: '#cbc2b1', photo: true },
+  { id: 'blue', name: '蓝色', shell: '#7f9bbd', cushion: '#bccce0', accent: '#6681a3', photo: true },
+  { id: 'purple', name: '紫色', shell: '#b8a7c9', cushion: '#ddd2e8', accent: '#9e8bb1', photo: true },
+  { id: 'orange', name: '橙色', shell: '#e8a77f', cushion: '#f3cfb6', accent: '#d08d63', photo: true },
+  { id: 'space-gray', name: '深空灰', shell: '#5b5d61', cushion: '#3a3b3e', accent: '#2c2d30', photo: false },
+  { id: 'silver', name: '银色', shell: '#d9d7d2', cushion: '#f1efe9', accent: '#bdbbb5', photo: false },
+  { id: 'sky-blue', name: '天蓝色', shell: '#a9bfcd', cushion: '#d9e6ea', accent: '#8aa3b2', photo: false },
+  { id: 'pink', name: '粉色', shell: '#e8c4bd', cushion: '#f2d9d3', accent: '#d2a59c', photo: false },
+  { id: 'green', name: '绿色', shell: '#a7b5a0', cushion: '#d8e3cf', accent: '#8b9b84', photo: false },
 ];
 
 export type Confidence = 'high' | 'medium' | 'low' | 'unknown' | 'user';
@@ -113,11 +121,13 @@ function normalizePid(model: string): string | null {
 }
 
 const NAME_RULES: { re: RegExp; modelId: string; specific: boolean }[] = [
+  { re: /airpods\s*max\s*2/i, modelId: 'airpods-max-2', specific: true },
   { re: /airpods\s*max/i, modelId: 'airpods-max', specific: false },
   { re: /airpods\s*pro\s*3/i, modelId: 'airpods-pro-3', specific: true },
   { re: /airpods\s*pro/i, modelId: 'airpods-pro-2', specific: false },
   { re: /airpods\s*4.*(anc|降噪|noise)/i, modelId: 'airpods-4-anc', specific: true },
   { re: /airpods\s*4/i, modelId: 'airpods-4', specific: true },
+  { re: /airpods\s*5/i, modelId: 'airpods-5', specific: true },
   { re: /airpods/i, modelId: 'airpods-2', specific: false },
   { re: /earpods/i, modelId: 'earpods', specific: true },
   { re: /powerbeats\s*pro/i, modelId: 'beats-powerbeats-pro', specific: true },
@@ -225,4 +235,25 @@ export function honestModelName(modelId: string, confidence: Confidence): string
     if (m.family === 'airpods-max') return 'AirPods Max';
   }
   return m.name;
+}
+
+/**
+ * Official product photo for a device, or null when the illustration should be used.
+ *
+ * Rule: a photo is shown only when it depicts the right product. Unknown devices and
+ * "AirPods（代数未知）" (generation can't be told; AirPods 2/3/4 look different) use the
+ * illustration. For AirPods Pro / AirPods Max the family look is shared, so a family-level
+ * identification may use the family photo. AirPods (1st gen) shares the 2nd-gen design and
+ * AirPods Pro (1st gen) is shown with the closely matching AirPods Pro 2 photo.
+ */
+export function productPhoto(modelId: string, confidence: Confidence | string | undefined, maxColor?: string): string | null {
+  const m = MODEL_BY_ID[modelId];
+  if (!m || confidence === 'unknown') return null;
+  const familyOnly = confidence === 'low';
+  if (m.family === 'airpods-max') {
+    const c = MAX_COLORS.find((x) => x.id === (maxColor ?? 'midnight'));
+    return c?.photo ? `airpods-max-${c.id}` : null;
+  }
+  if (familyOnly && m.family === 'airpods') return null;
+  return m.photo ?? null;
 }
