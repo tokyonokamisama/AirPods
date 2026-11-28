@@ -109,8 +109,12 @@ export function buildReplay(c: Cube, profiles: DeviceProfile[], year: number, ev
   const histTotal = stats.hist.reduce((a, b) => a + b, 0);
   const loudShare = histTotal ? stats.loudSecs / histTotal : 0;
 
+  // Year-over-year only when both years are fully covered by the data (a partial year would
+  // make the percentage meaningless).
   const cmp = comparePeriods(c, U, from, to);
-  const vsLastYear = cmp.yoyChange;
+  const spanU = rowSpan(c, U);
+  const bothFull = !!spanU && spanU[0] <= yearRange(year - 1)[0] && spanU[1] >= to;
+  const vsLastYear = bothFull ? cmp.yoyChange : null;
 
   const costs = devices
     .map((d) => {

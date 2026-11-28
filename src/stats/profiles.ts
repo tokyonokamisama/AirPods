@@ -40,8 +40,9 @@ export interface DeviceProfile {
   excluded?: boolean;
 }
 
-/** Categorical palette (validated for contrast on light & dark backgrounds, see docs). */
-export const PROFILE_COLORS = ['#0A84FF', '#FF6B8B', '#30D158', '#FF9F0A', '#BF5AF2', '#64D2FF', '#FFD60A', '#AC8E68', '#5E5CE6', '#FF453A'];
+/** Fixed-order categorical slots (see lib/palette.ts). The 9th+ device gets the neutral "other". */
+export const PROFILE_COLORS = ['slot:0', 'slot:1', 'slot:2', 'slot:3', 'slot:4', 'slot:5', 'slot:6', 'slot:7'];
+const colorFor = (i: number) => (i < PROFILE_COLORS.length ? PROFILE_COLORS[i] : 'slot:other');
 
 function defaultName(d: RawDevice, modelId: string, conf: Confidence): string {
   if (d.missing) return d.viaSource ? '未知设备（无设备字段）' : '未知设备';
@@ -71,7 +72,7 @@ export function reconcileProfiles(devices: RawDevice[], existing: DeviceProfile[
   for (const d of devices) {
     if (assigned.has(d.key)) continue;
     const ident = identifyDevice(d);
-    const color = PROFILE_COLORS[out.length % PROFILE_COLORS.length];
+    const color = colorFor(out.length);
     out.push({
       id: profileIdFor(d.key),
       rawKeys: [d.key],
@@ -124,7 +125,7 @@ export function splitProfile(ps: DeviceProfile[], id: string, devices: RawDevice
   const fresh = reconcileProfiles(
     devices.filter((d) => rest.includes(d.key)),
     [],
-  ).map((np, i) => ({ ...np, color: PROFILE_COLORS[(ps.length + i) % PROFILE_COLORS.length] }));
+  ).map((np, i) => ({ ...np, color: colorFor(ps.length + i) }));
   const idx = ps.findIndex((x) => x.id === id);
   const result = [...others];
   result.splice(idx, 0, kept, ...fresh);

@@ -17,10 +17,11 @@ export function fmtDuration(secs: number, opts: { short?: boolean } = {}): strin
   if (!Number.isFinite(secs) || secs <= 0) return opts.short ? '0 分' : '0 分钟';
   const m = Math.round(secs / 60);
   if (m < 1) return '不到 1 分钟';
+  // ≥ 100 h: whole hours, rounded the same way as the hero numbers.
+  if (secs >= 100 * 3600) return `${fmtInt(secs / 3600)} 小时`;
   const h = Math.floor(m / 60);
   const mm = m % 60;
   if (h === 0) return `${mm} 分钟`;
-  if (h >= 100) return `${fmtInt(h)} 小时`;
   return mm ? `${h} 小时 ${mm} 分` : `${h} 小时`;
 }
 
