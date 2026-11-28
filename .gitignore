@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+test-results
+playwright-report
+*.tsbuildinfo
+.DS_Store
+# Large generated fixtures (regenerate with `npm run gen:fixtures`)
+tests/fixtures/generated/
+# Never commit real health exports
+export.zip
+export.xml
+*.soundarchive
+!tests/fixtures/*.soundarchive
