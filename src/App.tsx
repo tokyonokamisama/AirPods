@@ -210,6 +210,12 @@ export function App() {
   }, [prefs, systemDark, adaptive]);
 
   const page = parts[0] ?? 'overview';
+  const hasData = !!dataset;
+  // Start every page (and the first view after an import) at the top — e.g. after scrolling
+  // down the landing page, or when navigating with the browser's back button.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [page, hasData]);
   const reducedMotion = prefs.motion === 'off' ? 'always' : prefs.motion === 'reduced' ? 'always' : 'user';
 
   let content: ReactNode;

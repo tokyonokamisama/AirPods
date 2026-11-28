@@ -1,142 +1,189 @@
-# SoundArchive · 声迹 · 私人聆听档案
+<div align="center">
 
-> **Every hour has a sound.**
-> 那些戴着耳机度过的日子，都值得被记录。
+# SoundArchive · 声迹
 
-SoundArchive 是一个**本地优先（Local‑First）**的私人耳机聆听档案网站：导入 iPhone「健康」App 导出的数据，在你自己的浏览器里分析多年来使用不同耳机的经历——累计聆听时长、每副耳机的独立档案、日历热力图、一天中的聆听习惯、设备对比、音频暴露与听力健康参考、耳机「回本」分析、年度 Replay 回顾、成就与分享卡片。
+**Every hour has a sound.**
 
-**没有服务器，没有账号，没有云数据库，没有追踪。** 健康数据从不离开你的设备。
+那些戴着耳机度过的日子，都值得被记录。
+
+[在线使用](https://tokyonokamisama.github.io/AirPods/) · [下载离线版](release/SoundArchive-v1.0.0-offline.zip) · [使用指南](docs/USER_GUIDE.md) · [隐私说明](docs/PRIVACY_SECURITY.md)
+
+<img src="docs/screenshots/landing.jpg" alt="SoundArchive 首页" width="900" />
+
+</div>
 
 ---
 
-## 目录
+SoundArchive 是一个私人耳机聆听档案。导入 iPhone「健康」App 导出的数据，它会在**你自己的浏览器里**整理出这些年你戴着每一副耳机度过的时间：累计聆听了多少小时、哪副耳机陪你最久、你最常在一天中的什么时候听、音量是否在健康范围内，并为每一年生成一份可以分享的年度回顾。
 
-- [核心特性](#核心特性)
-- [快速开始](#快速开始)
-- [运行方式对比](#运行方式对比)
-- [隐私保护](#隐私保护)
-- [项目结构](#项目结构)
-- [开发命令](#开发命令)
-- [文档](#文档)
-- [重要说明与局限](#重要说明与局限)
+- **完全本地**：没有服务器、没有账号、没有追踪。健康数据从不离开你的设备。
+- **断网可用**：首次打开后即可离线使用，iPhone 上可以添加到主屏幕。
+- **免费开源**：不需要注册、付费或 API Key。
 
-## 核心特性
+## 三分钟上手
 
-| 模块 | 内容 |
-| --- | --- |
-| 导入 | Apple 健康导出的 `export.zip`（无需解压，含 ZIP64）、`export.xml`、`.soundarchive` 备份（可加密）、JSON 备份、耳机记录 CSV；拖放导入；真实分阶段进度、取消、错误恢复 |
-| 解析引擎 | Web Worker 内流式读取 → 流式解压 → 专用 SAX 风格扫描器；只提取 `HKQuantityTypeIdentifierHeadphoneAudioExposure` 与耳机音频暴露事件；防 ZIP 炸弹、路径穿越、XXE / 实体膨胀 |
-| 统计 | 同设备重叠区间合并、跨设备时间并集、跨午夜/跨整点拆分、按记录自身 UTC 偏移计算本地时间（含夏令时）、去重与增量合并、能量平均 Leq、WHO‑ITU 7 日剂量 |
-| 设备识别 | 解析 HKDevice 字段（名称、制造商、型号代码、硬件、标识符指纹），分级可信度；不确定时显示「代数未知」/「未知设备」；支持重命名、合并、拆分、手动指定型号、排除 |
-| 产品图片 | AirPods 全系使用 Apple 官网产品图（本地打包）；只有能确定具体型号时才显示照片，否则显示通用示意图 |
-| 页面 | 总览、耳机档案（含 AirPods Max 配色展示、照片、购买信息）、聆听分析（趋势 / 日历 / 习惯 / 对比 / 音量与听力）、Replay 年度回顾（十幕）、成就、分享与导出、数据与隐私中心、设置 |
-| 导出 | 分享卡片 PNG / JPEG（9:16 · 3:4 · 1:1 · 16:9，可逐项隐藏信息）、PDF 报告、每日统计 / 设备汇总 / 原始记录 CSV、`.soundarchive` 与 JSON 备份——全部本地生成 |
-| 存储 | 默认临时模式（不持久化）；可选本地档案模式（IndexedDB）；一键清除全部本地数据 |
-| 体验 | 9 套主题 × 浅色/深色/跟随系统、自定义强调色 / 玻璃透明度 / 动画强度、减少动态效果支持、iPhone / iPad / 桌面自适应、安全区域适配、PWA 离线 |
+1. 在 iPhone 上打开「健康」App，点右上角头像。
+2. 滑到底部，点「导出所有健康数据」→「导出」。
+3. 选择「存储到文件」，保存 `export.zip`（不用解压）。
+4. 打开 [SoundArchive](https://tokyonokamisama.github.io/AirPods/)，点「导入健康数据」，选择刚才的文件。
 
-## 快速开始
+在电脑上，几百 MB 的导出文件几秒钟就能分析完。想先看看效果，点首页的「查看模拟演示」，会用一份合成的示例数据展示全部功能。
 
-### 方式一：直接使用发布包（不需要 Node.js）
+## 你能看到什么
 
-1. 下载 `release/SoundArchive-v1.0.0-offline.zip` 并解压。
-2. **Windows**：双击 `start-windows.bat`（有 Node.js 时使用 Node，否则自动使用 Windows 自带 PowerShell）。
-   **macOS**：右键 `start-macos.command` → 打开（首次需要在系统弹窗中确认）。需要 Node.js 或 Python 3。
-   **Linux**：终端运行 `./start-linux.sh`。
-3. 浏览器自动打开 `http://localhost:4173/`。
+### 总览
 
-### 方式二：从源码运行
+全部耳机的累计记录聆听时长，换算成「相当于多少个完整的日夜、多少部电影、多少个工作日」；还有每日平均、有记录的天数、最长单日、最长连续使用天数，以及最常使用的耳机。
+
+<img src="docs/screenshots/overview.jpg" alt="总览" width="900" />
+
+### 每副耳机的独立档案
+
+每副耳机都有自己的产品页：首次和最近使用时间、陪伴天数、累计时长、使用天数、平均音量、最近半年的使用趋势。AirPods 显示官方产品图，AirPods Max 可以切换成你那副的机身配色。
+
+填上购买价格，**「耳机回本了吗？」**会算出每小时、每分钟的购买成本。比如 4000 元的耳机听了 2000 小时，就是每小时 2 元。
+
+<img src="docs/screenshots/devices.jpg" alt="耳机档案" width="900" />
+
+### 聆听分析
+
+| 一天中的聆听习惯 | 聆听日历 |
+| :---: | :---: |
+| <img src="docs/screenshots/habits.jpg" alt="聆听习惯" /> | <img src="docs/screenshots/calendar.jpg" alt="聆听日历" /> |
+| 24 小时分布、早晨 / 夜晚 / 深夜习惯、工作日与周末对比 | 类似 GitHub 贡献图的年度热力图，点任意一天看详情 |
+
+还有**趋势**（按日 / 周 / 月 / 年，带移动平均、同比环比、累计增长）和**设备对比**（份额变化、时段偏好、对比一览表）。所有页面都可以切换时间范围：全部时间、最近一年、180 / 90 / 30 / 7 天、某一年、某个月，或自定义区间。
+
+### 音量与听力
+
+按声学方法计算的等效平均音量（能量平均，而不是把分贝直接相加求平均）、分贝分布、音量变化趋势，以及参照 WHO‑ITU 安全聆听标准（每周 80 dB × 40 小时）计算的 7 日音频暴露剂量。
+
+<img src="docs/screenshots/exposure.jpg" alt="音量与听力" width="900" />
+
+> 这些数据反映的是播放音量，不代表你的听力水平，也不能用于医学诊断。
+
+### Replay 年度回顾
+
+十幕全屏叙事，滑动或按方向键翻页：这一年总共听了多少小时、陪你最久的耳机、听得最久的一天、最喜欢的时间段、陪伴最多的月份、设备的更替、全年音量，最后是一张年度档案卡片。所有文字都由你的真实数据生成，不会编造你听过的歌或做过的事。
+
+| | |
+| :---: | :---: |
+| <img src="docs/screenshots/replay.jpg" alt="Replay 年度总时长" /> | <img src="docs/screenshots/replay-device.jpg" alt="Replay 年度耳机" /> |
+
+### 分享与导出
+
+生成 9:16、3:4、1:1、16:9 的分享卡片，每一项都可以选择是否显示。默认隐藏具体日期和价格这类会透露生活规律的信息。还可以导出 PDF 报告、CSV 表格，以及可加密的 `.soundarchive` 备份。图片和文件全部在本机生成。
+
+<img src="docs/screenshots/share.jpg" alt="分享与导出" width="900" />
+
+### 在 iPhone 上
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/mobile-overview.jpg" alt="iPhone 总览" width="260" /></td>
+    <td><img src="docs/screenshots/mobile-devices.jpg" alt="iPhone 耳机档案" width="260" /></td>
+    <td><img src="docs/screenshots/mobile-calendar.jpg" alt="iPhone 聆听日历" width="260" /></td>
+  </tr>
+</table>
+
+此外还有**聆听成就**（百小时旅程、四季同行、年度伙伴、温柔音量……，不设任何鼓励大音量或熬夜的成就），以及 **9 套主题**（Midnight、Snow、Sakura、Ocean、Forest、Lavender、Titanium、Aurora，以及跟随你耳机颜色变化的 Adaptive），支持浅色、深色和跟随系统。
+
+## 隐私承诺
+
+你的健康数据只属于你。
+
+- 文件在浏览器的后台线程里读取和分析，**从不上传**。网站本身是纯静态页面，没有服务器可以接收数据。
+- 页面设置了严格的内容安全策略，在技术上**无法建立任何网络连接**。没有统计、追踪、广告或错误监控。
+- 默认是**临时模式**：关闭页面，所有分析结果随之消失。只有你在设置中开启「本地档案」，耳机记录才会保存在本机浏览器里。
+- 只提取耳机相关的记录。步数、心率等其他健康数据只会被跳过，不会被读取或保存。
+- 「数据与隐私中心」里可以一键清除全部本地数据。
+
+这些承诺都有自动化测试验证：断网完成整套流程、记录所有网络请求并断言没有外部请求、检查浏览器存储中没有残留，等等。详见 [隐私与安全说明](docs/PRIVACY_SECURITY.md) 和 [测试报告](docs/TEST_REPORT.md)。
+
+## 使用方式
+
+| 方式 | 怎么做 | 适合 |
+| --- | --- | --- |
+| **在线使用** | 打开 [tokyonokamisama.github.io/AirPods](https://tokyonokamisama.github.io/AirPods/) | iPhone / iPad / 电脑，可添加到主屏幕并离线使用 |
+| **离线版（Windows）** | 下载 [离线包](release/SoundArchive-v1.0.0-offline.zip)，解压后双击 `start-windows.bat` | 不想联网；无需安装任何软件 |
+| **离线版（macOS）** | 解压后右键 `start-macos.command` →「打开」 | 需要 Node.js 或 Python 3 |
+| **离线版（Linux）** | 解压后运行 `./start-linux.sh` | 需要 Node.js 或 Python 3 |
+| **局域网** | 运行 `start-windows.bat lan`，在 iPad 上打开显示的地址 | 用电脑当服务器，在平板上看 |
+
+> 不要直接双击 `dist/index.html`：浏览器在 `file://` 下会禁止应用运行所需的脚本。iPhone 上也无法直接打开本地 HTML 文件，请使用在线地址。
+
+**支持导入**：`export.zip`（健康 App 原始导出）、`export.xml`、`.soundarchive` / JSON 备份、耳机记录 CSV（格式见 [使用指南](docs/USER_GUIDE.md#csv-格式)）。
+
+## 关于数据，你需要知道
+
+- 健康 App 记录的是**耳机音频暴露样本**，只在播放媒体音频时产生。所以这里的时长叫「累计记录聆听时长」，它不等于蓝牙连接时间或佩戴时间。在电脑、安卓手机等其他设备上的使用不会被记录。
+- 型号识别依据健康数据中的设备信息，每副耳机都会标注识别可信度。确定不了第几代时会显示「代数未知」，完全无法识别时显示「未知设备」，不会猜一个型号给你。你可以手动修改名称和型号，也可以合并或拆分设备。
+- 多次导入时选择「合并并去重」，重复的记录只计算一次，时长不会翻倍。
+- 浏览器本地存储可能被系统清理，长期使用请定期导出 `.soundarchive` 备份。
+
+更多见 [已知问题及限制](docs/KNOWN_ISSUES.md)。
+
+## 开发者
+
+技术栈：React 19 · TypeScript · Vite · Tailwind CSS · Motion · ECharts · fflate · zustand · Vitest · Playwright。纯静态前端，没有后端。
 
 ```bash
 npm ci
-npm run build      # 类型检查 + 构建 + 网络审计（发现任何外部地址都会失败）
-npm run serve      # http://localhost:4173/
-# 或开发模式：npm run dev
+npm run dev          # 开发服务器
+npm run build        # 类型检查 + 生产构建 + 构建产物网络审计
+npm run serve        # 预览 dist/（http://localhost:4173）
+npm test             # 单元测试（72 项）
+npm run test:e2e     # 端到端测试（38 项，需先 build）
+npm run package      # 打包离线发布 zip
 ```
 
-### 方式三：GitHub Pages
-
-仓库已包含 `.github/workflows/deploy-pages.yml`。在仓库 Settings → Pages 中把 Source 设为「GitHub Actions」，推送到 `main` 后自动测试、构建、审计并部署。构建使用相对路径（`base: './'`）与 hash 路由，可部署在任意子路径下。
-
-### 在 iPhone / iPad 上使用
-
-1. 用 Safari 打开 HTTPS 部署地址（例如 GitHub Pages）。
-2. 首次访问后所有资源会被 Service Worker 缓存；点击分享按钮 →「添加到主屏幕」，之后断网也能打开。
-3. 按[导出教程](docs/USER_GUIDE.md#一导出-apple-健康数据)导出 `export.zip`，在 SoundArchive 中选择即可。
-
-## 运行方式对比
-
-| 方式 | 地址示例 | 安全上下文 | 离线缓存 (PWA) | 加密备份 | 说明 |
-| --- | --- | --- | --- | --- | --- |
-| HTTPS 部署（GitHub Pages 等） | `https://…/soundarchive/` | ✅ | ✅ | ✅ | 推荐给 iPhone / iPad，可添加到主屏幕 |
-| 本地静态服务 | `http://localhost:4173` | ✅ | ✅ | ✅ | Windows / macOS / Linux 启动脚本 |
-| 局域网访问 | `http://192.168.x.x:4173` | ❌ | ❌ | ❌ | `start-windows.bat lan`；解析与统计完全可用 |
-| 直接打开 `dist/index.html` | `file:///…` | — | ❌ | ❌ | **不支持**：模块脚本与 Web Worker 在 file:// 下被浏览器禁止 |
-
-> iOS Safari 无法通过「文件」App 直接打开本地 HTML 来运行本应用。请使用 HTTPS 部署或在电脑上运行本地服务后通过局域网访问。
-
-## 隐私保护
-
-- **纯静态前端**：没有后端、没有上传接口、没有云数据库、没有 AI API、没有统计 / 追踪 / 遥测 / 错误监控服务。
-- **严格 CSP**：正式构建注入 `connect-src 'none'`、`script-src 'self'`、`object-src 'none'`、`form-action 'none'`……页面在技术上**无法**发起任何网络连接。
-- **构建产物网络审计**：`scripts/audit-dist.mjs` 扫描 `dist/` 中所有文件，发现外部地址即令构建失败。
-- **运行时网络审计**：Playwright 测试记录页面与 Worker 的全部请求，导入、浏览全部页面、导出后断言零外部请求、零非 GET 请求。
-- **离线运行**：Playwright 在断网状态下完成完整的导入 → 分析 → 导出流程。
-- **最小化存储**：只提取耳机相关记录；默认临时模式不持久化；本地档案模式只保存耳机分析结果；硬件标识符只保存不可逆指纹与脱敏显示。
-- **日志卫生**：错误只携带错误代码；生产环境控制台输出经过脱敏处理。
-
-详见 [docs/PRIVACY_SECURITY.md](docs/PRIVACY_SECURITY.md)。
-
-## 项目结构
+<details>
+<summary>项目结构</summary>
 
 ```
 src/
-  engine/      解析引擎：ZIP 读取、Health XML 流式扫描、记录校验、设备字段解析、型号目录、去重合并、CSV、合成数据
-  stats/       统计引擎：数据立方体（设备×日×小时）、范围查询、设备档案、价值分析、成就、Replay
-  workers/     导入 Web Worker
-  persist/     IndexedDB、.soundarchive 备份（gzip + PBKDF2/AES‑GCM）
-  export/      分享卡片 / PDF 报告渲染（Canvas）、最小 PDF 写入器、CSV、下载
-  pages/       各页面（analysis/ 下为五个分析标签页）
-  ui/          组件：玻璃卡片、图表封装、原创耳机插图、图标……
-  store/       zustand 状态与派生分析模型
-  lib/         主题、配色、格式化、路由、隐私日志
-  sw/          Service Worker 模板（构建时注入预缓存清单）
-tools/         零依赖本地服务器（Node / PowerShell）
-scripts/       网络审计、合成数据生成、图标生成、性能基准、发布打包
-tests/unit/    Vitest（72 项）      tests/e2e/   Playwright（38 项）
-docs/          全部文档
-release/       离线发布包
+  engine/    解析引擎：ZIP 流式读取、健康数据 XML 扫描、记录校验、设备识别、去重合并、CSV
+  stats/     统计引擎：设备 × 日 × 小时数据立方体、时间范围查询、价值分析、成就、Replay
+  workers/   导入用的 Web Worker
+  persist/   IndexedDB 与 .soundarchive 备份（gzip + PBKDF2 / AES‑GCM）
+  export/    分享卡片与 PDF 渲染、CSV、下载
+  pages/     各页面；ui/ 组件；store/ 状态；lib/ 主题、配色、路由
+  sw/        Service Worker（构建时生成预缓存清单）
+public/products/  AirPods 产品图片
+tools/     零依赖本地服务器（Node / PowerShell）
+scripts/   网络审计、合成测试数据、性能基准、发布打包
+tests/     unit/（Vitest）与 e2e/（Playwright）
+docs/      全部文档
 ```
 
-## 开发命令
+</details>
 
-| 命令 | 作用 |
-| --- | --- |
-| `npm run dev` | 开发服务器（无 CSP，便于 HMR） |
-| `npm run build` | 类型检查 + 生产构建 + 构建产物网络审计 |
-| `npm run serve` | 用零依赖服务器预览 `dist/` |
-| `npm test` | Vitest 单元测试 |
-| `npm run test:e2e` | Playwright 端到端测试（需先 build） |
-| `npm run gen:fixtures [-- --large 300]` | 生成合成测试数据（可选生成约 300 MB 的大文件） |
-| `npm run bench` / `npm run bench:stats` | 解析器与统计引擎性能基准 |
-| `npm run package` | 打包离线发布 zip |
+几项值得一提的工程细节：
+
+- **大文件**：只从 ZIP 中流式解压那一个健康数据文件，不把整个压缩包展开。实测 1 GB 的 XML（249 万条记录）在浏览器中 12 秒完成，导入后主线程内存只占 23 MB。
+- **专用解析器**：自写的流式扫描器只完整解析耳机记录，同一文件上比通用 SAX 库快约 5 倍，并且在结构上不展开任何 XML 实体，杜绝 XXE 和实体膨胀攻击。
+- **统计正确性**：同一设备的重叠记录合并后再计时；跨午夜记录按实际时间拆分；按每条记录自带的时区计算本地时间。全部规则见 [数据计算规则](docs/DATA_RULES.md)。
+
+GitHub Actions 会在每次推送时运行类型检查、单元测试、构建审计和端到端测试；推送到 `main` 后自动部署到 GitHub Pages。
 
 ## 文档
 
 | 文档 | 内容 |
 | --- | --- |
-| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | 用户操作指南 |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 技术架构、Apple 健康数据格式分析、依赖选择与调整原因 |
-| [docs/DATA_RULES.md](docs/DATA_RULES.md) | 数据计算规则 |
-| [docs/PRIVACY_SECURITY.md](docs/PRIVACY_SECURITY.md) | 隐私与安全说明 |
-| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | 测试报告（含性能数据与待真机验证事项） |
-| [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) | 已知问题及限制 |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | 后续扩展计划 |
+| [使用指南](docs/USER_GUIDE.md) | 导出教程、每个页面的说明、常见问题 |
+| [技术架构](docs/ARCHITECTURE.md) | 架构、Apple 健康导出格式分析、依赖选择 |
+| [数据计算规则](docs/DATA_RULES.md) | 每一个数字是怎么算出来的 |
+| [隐私与安全](docs/PRIVACY_SECURITY.md) | 隐私设计与对应的验证方式 |
+| [测试报告](docs/TEST_REPORT.md) | 测试结果、性能数据、尚未验证的事项 |
+| [已知问题](docs/KNOWN_ISSUES.md) | 局限与已知问题 |
+| [后续计划](docs/ROADMAP.md) | 下一步要做的事 |
 
-## 重要说明与局限
+## 版权与致谢
 
-- 健康 App 记录的是**耳机音频暴露样本**，不是蓝牙连接时长或佩戴时长。本应用中的时长一律称为「累计记录聆听时长」。
-- 音频暴露数据反映播放音量估算，**不代表听力水平，不能用于医学诊断**。
-- 开发与测试**只使用了人工合成的数据**。解析器依据公开的导出结构与 HealthKit 文档编写；AirPods 记录中 `device` 字段的确切格式在公开资料中没有找到样例，解析器因此按「宽容解析 + 分级可信度」设计。请参阅 [已知问题](docs/KNOWN_ISSUES.md)。
-- SoundArchive 是独立开源项目，与 Apple Inc. 无任何关联。AirPods 产品图片取自 Apple 官网（`public/products/`），版权归 Apple Inc. 所有，**不在 MIT 许可范围内**，随项目本地打包、运行时不联网加载；Beats、Sony、Bose 及无法确定型号的设备使用原创示意图。
+代码以 [MIT](LICENSE) 许可发布。
 
-许可证：MIT
+AirPods 产品图片来自 [Apple 官网](https://www.apple.com/airpods/compare/)，版权归 Apple Inc. 所有，**不在 MIT 许可范围内**（见 [`public/products/NOTICE.txt`](public/products/NOTICE.txt)）。其他耳机为原创示意图。AirPods、Apple Health、HealthKit、Beats 是 Apple Inc. 的商标。SoundArchive 是独立项目，与 Apple 没有任何关联。
+
+听力健康参考：[WHO‑ITU 安全聆听设备与系统标准（H.870）](https://www.who.int/publications/i/item/9789241515276) · [Apple：耳机通知](https://support.apple.com/108968)
+
+截图中的数据均为合成的演示数据。
