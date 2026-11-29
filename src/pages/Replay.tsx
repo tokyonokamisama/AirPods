@@ -12,6 +12,7 @@ import { fmt1, fmtDay, fmtDayWithWeekday, fmtDuration, fmtHours, fmtInt, fmtMone
 import { useIsDark } from '../lib/hooks';
 import { resolveColor } from '../lib/palette';
 import { equivalents } from '../lib/format';
+import { enterFullscreen, exitFullscreen, fullscreenSupported, isFullscreen, onFullscreenChange } from '../lib/fullscreen';
 
 const ACT_BG = [
   'radial-gradient(80% 60% at 30% 20%, var(--glow-1), transparent 70%), radial-gradient(70% 60% at 80% 80%, var(--glow-2), transparent 70%)',
@@ -31,6 +32,8 @@ export default function Replay({ year }: { year?: number }) {
   const dark = useIsDark();
   const scroller = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [fs, setFs] = useState(isFullscreen());
+  useEffect(() => onFullscreenChange(() => setFs(isFullscreen())), []);
   const y = m && year && m.years.includes(year) ? year : m?.years[m.years.length - 1];
   const data = useMemo(() => (m && y ? buildReplay(m.cube, m.profiles, y, m.eventDays, m.todayDay) : null), [m, y]);
 
@@ -99,9 +102,16 @@ export default function Replay({ year }: { year?: number }) {
             </button>
           ))}
         </div>
-        <button onClick={() => navigate(`share?replay=${y}`)} className="glass-strong grid h-10 w-10 place-items-center rounded-full" aria-label="分享年度回顾">
-          <Icon name="share" size={18} />
-        </button>
+        <div className="flex gap-2">
+          {fullscreenSupported() && (
+            <button onClick={() => void (fs ? exitFullscreen() : enterFullscreen())} className="glass-strong grid h-10 w-10 place-items-center rounded-full" aria-label={fs ? '退出全屏' : '全屏'} title={fs ? '退出全屏' : '全屏'}>
+              <Icon name={fs ? 'collapse' : 'expand'} size={18} />
+            </button>
+          )}
+          <button onClick={() => navigate(`share?replay=${y}`)} className="glass-strong grid h-10 w-10 place-items-center rounded-full" aria-label="分享年度回顾">
+            <Icon name="share" size={18} />
+          </button>
+        </div>
       </div>
       {/* progress dots */}
       <div className="absolute right-3 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 sm:flex" aria-hidden="true">

@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { q, useModel, useRange } from '../../store/model';
 import { ChartCard, LegendItem } from '../../ui/ChartCard';
 import { EChart, baseAxis, useChartTheme } from '../../ui/EChart';
-import { Card, Stat } from '../../ui/primitives';
+import { StageHero } from '../../ui/Stage';
+import { GlowClock, rowGlow } from '../../ui/StageViz';
 import { WEEKDAYS, fmtDuration, fmtPercent, periodOfHour, periodTotals } from '../../lib/format';
 import { useIsDark } from '../../lib/hooks';
 import { SLOTS_DARK, SLOTS_LIGHT, resolveColor, withAlpha } from '../../lib/palette';
@@ -82,15 +83,26 @@ export default function Habits({ row }: { row: number }) {
   }, [s, dowDays, t, base]);
 
   return (
-    <div className="space-y-5">
-      <Card className="grid grid-cols-2 gap-6 p-6 sm:grid-cols-4">
-        <Stat label="最活跃的时段" value={`${peak}:00`} sub={`${periodOfHour(peak).name} · 平均每天 ${fmtDuration(avgPerHour[peak])}`} />
-        <Stat label="最常聆听的时间段" value={pSum ? periods.reduce((a, b) => (b.secs > a.secs ? b : a)).name : '—'} sub={pSum ? `占 ${fmtPercent(Math.max(...periods.map((p) => p.secs)) / pSum)}` : undefined} />
-        <Stat label="工作日平均" value={fmtDuration(wdTotal)} sub={`${s.weekdayDays} 个工作日`} />
-        <Stat label="周末平均" value={fmtDuration(weTotal)} sub={`${s.weekendDays} 个周末日`} />
-      </Card>
+    <div className="space-y-12 sm:space-y-16">
+      <StageHero
+        glow={rowGlow(m, row)}
+        data-testid="analysis-stage"
+        eyebrow={`最活跃的时段 · ${r.label}`}
+        value={`${peak}:00`}
+        lead={pSum ? `${periodOfHour(peak).name}是你最常戴上耳机的时候，这个整点平均每天记录 ${fmtDuration(avgPerHour[peak])}。` : '所选范围内没有记录。'}
+        stats={[
+          { v: pSum ? periods.reduce((a, b) => (b.secs > a.secs ? b : a)).name : '—', l: '最常聆听的时间段' },
+          { v: fmtDuration(wdTotal), l: '工作日平均' },
+          { v: fmtDuration(weTotal), l: '周末平均' },
+        ]}
+        viz={
+          <div className="flex justify-center">
+            <GlowClock hourly={avgPerHour} peak={peak} size={360} label="24 小时聆听分布" />
+          </div>
+        }
+      />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-12 lg:grid-cols-2">
         <ChartCard title="一天中的聆听时间" subtitle="每个整点平均每天的记录时长（跨整点的记录按实际覆盖时间拆分）" table={{ columns: ['时段', '平均每天（分钟）'], rows: avgPerHour.map((v, h) => [`${h}:00–${h + 1}:00`, (v / 60).toFixed(1)]) }}>
           <EChart option={polar} height={340} ariaLabel="24 小时极坐标分布图" />
         </ChartCard>

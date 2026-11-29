@@ -102,3 +102,37 @@ export function Heading({ title, kicker, right }: { title: ReactNode; kicker?: R
     </div>
   );
 }
+
+export interface StageStat {
+  v: ReactNode;
+  l: string;
+}
+
+/** Standard stage layout for analysis-style pages: eyebrow, huge value, lead, stats, visual. */
+export function StageHero({ glow, eyebrow, value, unit, lead, stats, viz, ...rest }: { glow: string; eyebrow: ReactNode; value: ReactNode; unit?: string; lead?: ReactNode; stats?: StageStat[]; viz?: ReactNode } & Record<string, unknown>) {
+  return (
+    <Stage glow={glow} {...rest}>
+      <div className="grid items-center gap-10 px-6 py-10 sm:px-12 sm:py-14 lg:grid-cols-[1fr_1.1fr] lg:gap-12 lg:py-16">
+        <div className="relative z-10 min-w-0">
+          <div className="eyebrow">{eyebrow}</div>
+          <div className="mt-5 flex flex-wrap items-end gap-x-3">
+            <span className="display-num text-[72px] sm:text-[120px] lg:text-[136px]">{value}</span>
+            {unit && <span className="mb-2 text-[20px] font-semibold text-fg2 sm:mb-4 sm:text-[26px]">{unit}</span>}
+          </div>
+          {lead && <p className="mt-5 max-w-md text-[15px] leading-relaxed text-fg2 sm:text-[17px]">{lead}</p>}
+          {stats && stats.length > 0 && (
+            <div className="mt-9 grid max-w-xl divide-x divide-[var(--hairline)]" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
+              {stats.map((s, i) => (
+                <div key={s.l} className={i === 0 ? 'pr-3 sm:pr-6' : 'px-3 sm:px-6'}>
+                  <div className="text-[16px] font-semibold leading-tight tracking-tight sm:text-[21px]">{s.v}</div>
+                  <div className="mt-1 text-[12px] text-fg3">{s.l}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        {viz && <div className="relative min-w-0">{viz}</div>}
+      </div>
+    </Stage>
+  );
+}

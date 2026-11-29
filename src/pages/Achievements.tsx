@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { useModel } from '../store/model';
 import { computeAchievements, type Achievement } from '../stats/achievements';
-import { Button, Card, Note, Sheet, cx } from '../ui/primitives';
+import { Button, Note, Sheet, cx } from '../ui/primitives';
+import { Stage } from '../ui/Stage';
+import { rowGlow } from '../ui/StageViz';
 import { Icon } from '../ui/Icon';
 import { fmtDay } from '../lib/format';
 import { navigate } from '../lib/router';
@@ -13,19 +15,46 @@ export default function Achievements() {
   const [open, setOpen] = useState<Achievement | null>(null);
   if (!m) return null;
   const unlocked = list.filter((a) => a.unlocked).length;
+  const latest = list.filter((a) => a.unlocked && a.unlockedDay !== null).sort((x, y) => (y.unlockedDay ?? 0) - (x.unlockedDay ?? 0))[0] ?? list.find((a) => a.unlocked);
+  const next = list.filter((a) => !a.unlocked).sort((x, y) => y.progress - x.progress)[0];
   return (
-    <div className="space-y-6">
-      <Card className="flex flex-wrap items-center justify-between gap-4 p-6">
-        <div>
-          <div className="text-[14px] text-fg2">已解锁</div>
-          <div className="hero-num text-[56px]">
-            {unlocked}
-            <span className="text-[28px] text-fg3"> / {list.length}</span>
+    <div className="space-y-12 sm:space-y-16">
+      <Stage glow={rowGlow(m, m.U)} data-testid="achievements-stage">
+        <div className="grid items-center gap-8 px-6 py-10 sm:px-12 sm:py-14 lg:grid-cols-[1fr_1fr] lg:py-16">
+          <div className="relative z-10 min-w-0">
+            <div className="eyebrow">聆听成就</div>
+            <div className="mt-5 flex items-end gap-3">
+              <span className="display-num text-[96px] sm:text-[140px]">{unlocked}</span>
+              <span className="mb-3 text-[22px] font-semibold text-fg2 sm:mb-5 sm:text-[28px]">/ {list.length} 已解锁</span>
+            </div>
+            {next && (
+              <div className="mt-8 max-w-md">
+                <div className="flex items-baseline justify-between text-[14px]">
+                  <span className="text-fg2">
+                    下一个：<b className="text-fg">{next.title}</b>
+                  </span>
+                  <span className="text-fg3 tnum">{next.detail || `${Math.round(next.progress * 100)}%`}</span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <motion.div className="h-full rounded-full" style={{ background: 'var(--glow)', boxShadow: '0 0 16px var(--glow)' }} initial={{ width: 0 }} animate={{ width: `${next.progress * 100}%` }} transition={{ duration: 1.2, delay: 0.3 }} />
+                </div>
+              </div>
+            )}
+            <p className="mt-8 max-w-md text-[13px] leading-relaxed text-fg3">成就只用于回顾和纪念：里程碑会随着时间自然到来。SoundArchive 不鼓励延长聆听时间、深夜聆听或提高音量，部分徽章奖励的恰恰是温和的聆听习惯。</p>
           </div>
+          {latest && (
+            <button onClick={() => setOpen(latest)} className="flex flex-col items-center text-center">
+              <motion.div initial={{ opacity: 0, scale: 0.8, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} style={{ filter: 'drop-shadow(0 0 40px color-mix(in srgb, var(--glow) 70%, transparent))' }}>
+                <Badge a={latest} size={240} />
+              </motion.div>
+              <div className="eyebrow mt-4">最近解锁</div>
+              <div className="mt-2 text-[24px] font-semibold tracking-tight">{latest.title}</div>
+              <div className="mt-1 text-[13px] text-fg2">{latest.unlockedDay !== null ? fmtDay(latest.unlockedDay) : '已达成'}</div>
+            </button>
+          )}
         </div>
-        <p className="max-w-md text-[13px] leading-relaxed text-fg2">成就只用于回顾和纪念：里程碑会随着时间自然到来。SoundArchive 不鼓励延长聆听时间、深夜聆听或提高音量——部分徽章奖励的恰恰是温和的聆听习惯。</p>
-      </Card>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" data-testid="achievements">
+      </Stage>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4" data-testid="achievements">
         {list.map((a, i) => (
           <motion.button
             key={a.id}
@@ -33,7 +62,7 @@ export default function Achievements() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04 }}
             onClick={() => setOpen(a)}
-            className={cx('glass flex flex-col items-center rounded-[28px] p-5 text-center transition-transform hover:-translate-y-0.5', !a.unlocked && 'opacity-60')}
+            className={cx('flex flex-col items-center rounded-[28px] p-5 text-center transition-all hover:-translate-y-0.5 hover:bg-[var(--fill)]', !a.unlocked && 'opacity-55')}
           >
             <Badge a={a} size={84} />
             <div className="mt-3 text-[15px] font-semibold">{a.title}</div>

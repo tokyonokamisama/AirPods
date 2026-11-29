@@ -3,8 +3,11 @@ import { q, useModel, useRange } from '../../store/model';
 import { cachedSpan } from '../../stats/query';
 import { cellIndex, leq } from '../../stats/cube';
 import { dayParts, yearRange } from '../../engine/dates';
-import { Card, SectionTitle, Segmented, Sheet, cx } from '../../ui/primitives';
-import { fmtDay, fmtDayWithWeekday, fmtDuration, WEEKDAYS } from '../../lib/format';
+import { SectionTitle, Segmented, Sheet, cx } from '../../ui/primitives';
+import { StageHero } from '../../ui/Stage';
+import { GlowBars, rowGlow } from '../../ui/StageViz';
+import { bucketize } from '../../stats/query';
+import { fmtDay, fmtDayWithWeekday, fmtDuration, fmtInt, fmtPercent, WEEKDAYS } from '../../lib/format';
 import { useIsDark } from '../../lib/hooks';
 import { resolveColor, withAlpha } from '../../lib/palette';
 import { useChartTheme } from '../../ui/EChart';
@@ -53,9 +56,25 @@ export default function CalendarTab({ row }: { row: number }) {
   const cell = 13;
   const gap = 3;
 
+  const monthTotals = bucketize(s.daily, s.dailyLeq, from, 'month').map((b) => b.secs);
+  const topMonth = monthTotals.reduce((bi, v, i, a) => (v > a[bi] ? i : bi), 0);
   return (
-    <div className="space-y-5">
-      <Card className="p-5 sm:p-6">
+    <div className="space-y-12 sm:space-y-16">
+      <StageHero
+        glow={rowGlow(m, row)}
+        data-testid="analysis-stage"
+        eyebrow={`${y} 年 · 聆听日历`}
+        value={fmtInt(s.activeDays)}
+        unit="个有声的日子"
+        lead={s.totalSecs > 0 ? `这一年共记录 ${fmtDuration(s.totalSecs)}，${topMonth + 1} 月最多。` : '这一年没有聆听记录。'}
+        stats={[
+          { v: `${s.longestStreak?.length ?? 0} 天`, l: '最长连续' },
+          { v: s.longestDay ? fmtDuration(s.longestDay.secs) : '—', l: '最长单日' },
+          { v: s.coverageDays ? fmtPercent(s.activeDays / s.coverageDays) : '—', l: '覆盖日中有记录' },
+        ]}
+        viz={<GlowBars values={monthTotals} labels={monthTotals.map((_, i) => `${i + 1}月`)} highlight={monthTotals[topMonth] > 0 ? topMonth : undefined} height={200} label={`${y} 年每月聆听时长`} />}
+      />
+      <section className="border-t border-line pt-6">
         <SectionTitle
           title={<span className="text-[21px]">{y} 年聆听日历</span>}
           subtitle={`${s.activeDays} 个活跃日 · ${fmtDuration(s.totalSecs)}`}
@@ -128,7 +147,7 @@ export default function CalendarTab({ row }: { row: number }) {
         <p className="mt-3 text-[12px] leading-relaxed text-fg3">
           「无数据」表示该日期不在你的耳机记录覆盖范围内（早于第一条或晚于最后一条记录）；「未记录到聆听」表示在覆盖范围内但健康数据中没有耳机记录——可能确实没有使用，也可能使用的是没有同步到健康 App 的设备。
         </p>
-      </Card>
+      </section>
       <DaySheet day={openDay} row={row} onClose={() => setOpenDay(null)} />
     </div>
   );

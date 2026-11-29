@@ -1,6 +1,8 @@
 import { useApp } from '../store/app';
-import { THEMES, type Appearance, type MotionLevel } from '../lib/themes';
-import { Button, Card, Note, SectionTitle, Segmented, cx } from '../ui/primitives';
+import { THEMES, THEME_BY_ID, type Appearance, type MotionLevel } from '../lib/themes';
+import { StageHero } from '../ui/Stage';
+import { motion } from 'motion/react';
+import { Button, Note, SectionTitle, Segmented, cx } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { navigate } from '../lib/router';
 
@@ -13,8 +15,36 @@ export default function Settings() {
   const dark = typeof document !== 'undefined' && document.documentElement.dataset.scheme === 'dark';
 
   return (
-    <div className="space-y-6">
-      <Card className="p-6">
+    <div className="space-y-12 sm:space-y-16">
+      <StageHero
+        glow={prefs.accent ?? (dark ? THEME_BY_ID[prefs.theme].dark.accent : THEME_BY_ID[prefs.theme].light.accent)}
+        data-testid="settings-stage"
+        eyebrow="外观与主题"
+        value={THEME_BY_ID[prefs.theme].name}
+        unit={THEME_BY_ID[prefs.theme].subtitle}
+        lead="主题会改变背景光、强调色和图表配色。耳机档案与总览顶部的舞台，始终跟随你耳机本身的颜色。"
+        stats={[
+          { v: { system: '跟随系统', light: '浅色', dark: '深色' }[prefs.appearance], l: '外观' },
+          { v: { full: '完整', reduced: '减弱', off: '关闭' }[prefs.motion], l: '动画' },
+          { v: `${Math.round(prefs.glass * 100)}%`, l: '背景不透明度' },
+        ]}
+        viz={
+          <div className="relative mx-auto aspect-square w-full max-w-[300px]">
+            {(dark ? THEME_BY_ID[prefs.theme].dark : THEME_BY_ID[prefs.theme].light).glow.map((g, i) => (
+              <motion.div
+                key={`${prefs.theme}-${i}`}
+                className="absolute rounded-full blur-2xl"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 0.9, scale: 1 }}
+                transition={{ duration: 0.8, delay: i * 0.1 }}
+                style={{ background: g, width: '62%', height: '62%', left: ['4%', '34%', '18%'][i], top: ['6%', '20%', '36%'][i] }}
+              />
+            ))}
+            <div className="absolute inset-[30%] rounded-full" style={{ background: 'var(--glow)', boxShadow: '0 0 60px var(--glow)' }} />
+          </div>
+        }
+      />
+      <section className="border-t border-line pt-6">
         <SectionTitle title={<span className="text-[21px]">主题</span>} subtitle="Adaptive 会根据你最常使用的耳机颜色（或 AirPods Max 机身配色）生成主题" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" role="radiogroup" aria-label="主题">
           {THEMES.map((t) => {
@@ -34,9 +64,9 @@ export default function Settings() {
             );
           })}
         </div>
-      </Card>
+      </section>
 
-      <Card className="space-y-6 p-6">
+      <section className="space-y-6 border-t border-line pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-[16px] font-semibold">外观</div>
@@ -70,9 +100,9 @@ export default function Settings() {
           </div>
           <Segmented label="动画强度" value={prefs.motion} onChange={(v: MotionLevel) => setPrefs({ motion: v })} options={[{ value: 'full', label: '完整' }, { value: 'reduced', label: '减弱' }, { value: 'off', label: '关闭' }]} />
         </div>
-      </Card>
+      </section>
 
-      <Card className="p-6" data-testid="storage-settings">
+      <section className="border-t border-line pt-6" data-testid="storage-settings">
         <SectionTitle title={<span className="text-[21px]">存储模式</span>} />
         <div className="grid gap-3 sm:grid-cols-2">
           <ModeCard active={mode === 'temporary'} icon="eyeOff" title="临时模式（默认）" desc="只在当前页面会话内处理数据。不主动持久化健康数据，关闭或刷新页面后分析档案即消失。" onClick={() => void setMode('temporary')} testid="mode-temporary" />
@@ -91,7 +121,7 @@ export default function Settings() {
             </Button>
           )}
         </div>
-      </Card>
+      </section>
     </div>
   );
 }

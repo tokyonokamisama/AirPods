@@ -3,7 +3,12 @@ import { q, useModel, useRange } from '../../store/model';
 import { bucketize } from '../../stats/query';
 import { ChartCard, LegendItem } from '../../ui/ChartCard';
 import { EChart, baseAxis, useChartTheme } from '../../ui/EChart';
-import { Card, SectionTitle, cx } from '../../ui/primitives';
+import { SectionTitle, cx } from '../../ui/primitives';
+import { StageHero } from '../../ui/Stage';
+import { rowGlow } from '../../ui/StageViz';
+import { DeviceArt } from '../../ui/DeviceArt';
+import { deviceGlow } from '../../lib/glow';
+import { motion } from 'motion/react';
 import { fmtDuration, fmtHours, fmtInt, fmtPercent, periodTotals } from '../../lib/format';
 import { useDeviceTotals, useIsDark } from '../../lib/hooks';
 import { OTHER_DARK, OTHER_LIGHT } from '../../lib/palette';
@@ -100,9 +105,37 @@ export default function Compare() {
 
   const legend = chosen.map((d) => <LegendItem key={d.profile.id} color={d.color} label={d.profile.name} />);
 
+  const lineupDevices = chosen.slice(0, 4);
+  const chosenSum = chosen.reduce((acc, d) => acc + d.stats.totalSecs, 0);
   return (
-    <div className="space-y-5">
-      <Card className="p-5">
+    <div className="space-y-12 sm:space-y-16">
+      <StageHero
+        glow={chosen[0] ? deviceGlow(chosen[0].profile) : rowGlow(m, m.U)}
+        data-testid="analysis-stage"
+        eyebrow={`设备对比 · ${r.label}`}
+        value={String(chosen.length)}
+        unit={`副耳机 · ${fmtHours(chosenSum)} 小时`}
+        lead={chosen[0] ? `「${chosen[0].profile.name}」占所选设备时长的 ${fmtPercent(chosenSum ? chosen[0].stats.totalSecs / chosenSum : 0)}。` : '在下方选择要比较的耳机。'}
+        viz={
+          <div className="grid items-end gap-4" style={{ gridTemplateColumns: `repeat(${Math.max(1, lineupDevices.length)}, minmax(0, 1fr))` }}>
+            {lineupDevices.map((d, i) => (
+              <motion.div key={d.profile.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.1, duration: 0.6 }} className="flex min-w-0 flex-col items-center text-center">
+                <div className="relative w-full" style={{ maxWidth: 190 }}>
+                  <div className="absolute inset-[20%] rounded-full blur-2xl" style={{ background: deviceGlow(d.profile), opacity: 0.45 }} />
+                  <DeviceArt modelId={d.profile.modelId} maxColor={d.profile.maxColor} confidence={d.profile.confidence} size="100%" className="relative" style={{ width: '100%', height: 'auto', aspectRatio: '1 / 1', display: 'block' }} />
+                </div>
+                <div className="mt-3 w-full truncate text-[14px] font-semibold">{d.profile.name}</div>
+                <div className="text-[22px] font-semibold tracking-tight sm:text-[28px]">{fmtHours(d.stats.totalSecs)}<span className="ml-1 text-[13px] font-normal text-fg3">h</span></div>
+                <div className="mt-1.5 h-[3px] w-16 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full" style={{ width: `${chosenSum ? (d.stats.totalSecs / chosenSum) * 100 : 0}%`, background: deviceGlow(d.profile) }} />
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        }
+      />
+
+      <section>
         <div className="mb-3 text-[13px] text-fg2">选择要比较的耳机（颜色跟随设备，不随排名变化）</div>
         <div className="flex flex-wrap gap-2">
           {withData.map((d) => {
@@ -120,9 +153,9 @@ export default function Compare() {
             );
           })}
         </div>
-      </Card>
+      </section>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
+      <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
         <ChartCard title="累计时长份额" subtitle={r.label} legend={withData.slice(0, 6).map((d) => <LegendItem key={d.profile.id} color={d.color} label={`${d.profile.name} ${fmtPercent(d.share)}`} />)} table={{ columns: ['耳机', '小时', '份额'], rows: withData.map((d) => [d.profile.name, fmtHours(d.stats.totalSecs), fmtPercent(d.share, 1)]) }}>
           <EChart option={donut} height={260} ariaLabel="设备份额环形图" />
         </ChartCard>
@@ -139,9 +172,9 @@ export default function Compare() {
         <EChart option={hourOption} height={260} ariaLabel="设备时段偏好折线图" />
       </ChartCard>
 
-      <Card className="overflow-hidden p-5 sm:p-6">
+      <section className="border-t border-line pt-6">
         <SectionTitle title={<span className="text-[21px]">对比一览</span>} subtitle={r.label} />
-        <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+        <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-[13px] tnum" data-testid="compare-table">
             <thead className="text-fg2">
               <tr>
@@ -172,7 +205,7 @@ export default function Compare() {
             </tbody>
           </table>
         </div>
-      </Card>
+      </section>
     </div>
   );
 }

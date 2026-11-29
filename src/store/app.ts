@@ -54,6 +54,9 @@ interface AppState {
   saveError: string | null;
   /** Bumped on every data change, used by memo hooks. */
   version: number;
+  /** Immersive (full-screen) presentation: app chrome hidden. Session only. */
+  immersive: boolean;
+  setImmersive: (v: boolean) => void;
 
   boot: () => Promise<void>;
   setPrefs: (p: Partial<UiPrefs>) => void;
@@ -96,6 +99,10 @@ export const useApp = create<AppState>((set, get) => ({
   lastSavedAt: null,
   saveError: null,
   version: 0,
+  immersive: false,
+  setImmersive(v) {
+    set({ immersive: v });
+  },
 
   async boot() {
     if (get().mode === 'archive') {

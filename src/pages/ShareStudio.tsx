@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useApp } from '../store/app';
 import { q, useModel, useRange } from '../store/model';
-import { Button, Card, Field, Note, SectionTitle, Segmented, Toggle, cx } from '../ui/primitives';
+import { Button, Field, Note, SectionTitle, Segmented, Toggle, cx } from '../ui/primitives';
+import { Stage } from '../ui/Stage';
+import { rowGlow } from '../ui/StageViz';
 import { DeviceArt, photoUrlFor } from '../ui/DeviceArt';
 import { Icon } from '../ui/Icon';
 import { RATIO_SIZE, drawReportPages, drawShareCard, loadImage, readCardTheme, svgToImage, type CardContent, type Ratio } from '../export/render';
@@ -198,10 +200,17 @@ export default function ShareStudio() {
   const toggle = (k: keyof typeof f) => (v: boolean) => setF((x) => ({ ...x, [k]: v }));
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <Card className="p-5 sm:p-6">
-          <SectionTitle title={<span className="text-[21px]">分享卡片</span>} subtitle="在本机生成图片，预览后再决定是否分享" />
+    <div className="space-y-12 sm:space-y-16">
+      <Stage glow={rowGlow(m, m.U)} data-testid="share-stage">
+        <div className="grid items-center gap-10 px-6 py-10 sm:px-12 sm:py-14 lg:grid-cols-[1fr_1.05fr]">
+          <div className="relative z-10 min-w-0">
+          <div className="eyebrow">分享卡片</div>
+          <h2 className="display-title mt-4 text-[40px] sm:text-[60px]">
+            把聆听的时光，
+            <br />
+            做成一张卡片。
+          </h2>
+          <p className="mb-8 mt-4 max-w-md text-[15px] leading-relaxed text-fg2">在本机生成图片，预览后再决定是否分享。</p>
           <div className="flex flex-wrap gap-2">
             <Segmented size="sm" label="卡片类型" value={preset} onChange={setPreset} options={[{ value: 'overview', label: '总览' }, { value: 'device', label: '单副耳机' }, { value: 'replay', label: '年度回顾' }, { value: 'badge', label: '成就' }]} />
             <Segmented size="sm" label="比例" value={ratio} onChange={setRatio} options={(['9:16', '3:4', '1:1', '16:9'] as Ratio[]).map((x) => ({ value: x, label: x }))} />
@@ -244,9 +253,6 @@ export default function ShareStudio() {
               ))}
             </select>
           </div>
-          <div className="mt-5 flex justify-center rounded-[24px] bg-[var(--fill)] p-4" data-testid="share-preview">
-            <canvas ref={canvasRef} className="h-auto max-h-[620px] w-auto max-w-full rounded-[18px] shadow-2xl" style={{ aspectRatio: `${cw} / ${ch}` }} aria-label="分享卡片预览" />
-          </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button variant="primary" icon="download" disabled={!!busy} onClick={() => void exportImage('image/png')} data-testid="export-png">
               下载 PNG
@@ -260,12 +266,19 @@ export default function ShareStudio() {
               </Button>
             )}
           </div>
-        </Card>
+          </div>
+          <div className="min-w-0">
+          <div className="flex justify-center" data-testid="share-preview">
+            <canvas ref={canvasRef} className="h-auto max-h-[640px] w-auto max-w-full rounded-[20px]"  style={{ aspectRatio: `${cw} / ${ch}`, boxShadow: '0 30px 80px -20px color-mix(in srgb, var(--glow) 55%, transparent), 0 0 0 1px rgba(255,255,255,0.08)' }} aria-label="分享卡片预览" />
+          </div>
+          </div>
+        </div>
+      </Stage>
 
-        <Card className="p-5 sm:p-6">
-          <div className="text-[17px] font-semibold">卡片内容</div>
+        <section className="border-t border-line pt-6">
+          <div className="text-[20px] font-bold tracking-[-0.02em] sm:text-[24px]">卡片内容</div>
           <p className="mt-1 text-[12px] text-fg3">默认隐藏具体日期、价格与设备标识等可能透露生活规律的信息。卡片永远不包含每日的具体聆听时刻和设备唯一标识。</p>
-          <div className="mt-3 divide-y divide-[var(--hairline)]">
+          <div className="mt-3 grid gap-x-12 sm:grid-cols-2">
             <Toggle checked={f.image} onChange={toggle('image')} label="设备图片" />
             <Toggle checked={f.name} onChange={toggle('name')} label="耳机名称" description="关闭后只显示通用型号" />
             <Toggle checked={f.total} onChange={toggle('total')} label="累计聆听时长" />
@@ -278,11 +291,10 @@ export default function ShareStudio() {
           <Field label="自定义文案（可选）">
             <textarea className="field mt-1 min-h-[70px]" maxLength={80} value={f.custom} onChange={(e) => setF((x) => ({ ...x, custom: e.target.value }))} placeholder="例如：谢谢你陪我度过的每一段路。" />
           </Field>
-        </Card>
-      </div>
+        </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="p-5 sm:p-6">
+      <div className="grid gap-12 lg:grid-cols-2">
+        <section className="border-t border-line pt-6">
           <SectionTitle title={<span className="text-[21px]">报告与数据</span>} subtitle={`时间范围：${r.label}`} />
           <div className="space-y-3">
             <ExportRow icon="file" title="PDF 报告" desc="两页 A4：总览、设备、趋势、时段与音频暴露。" action={<Button size="sm" disabled={!!busy} onClick={() => void exportPdf()} data-testid="export-pdf">{busy === 'pdf' ? '生成中…' : '生成 PDF'}</Button>} />
@@ -304,8 +316,8 @@ export default function ShareStudio() {
               }
             />
           </div>
-        </Card>
-        <Card className="p-5 sm:p-6">
+        </section>
+        <section className="border-t border-line pt-6">
           <SectionTitle title={<span className="text-[21px]">备份</span>} subtitle="包含耳机记录、设备档案、购买信息与主题设置" />
           <Toggle checked={pwOn} onChange={setPwOn} label="使用密码加密" description={cryptoAvailable() ? 'PBKDF2‑SHA256（60 万次迭代）+ AES‑256‑GCM，在本机完成。忘记密码将无法恢复。' : '当前页面不是安全上下文（HTTPS / localhost），浏览器不提供加密接口。'} disabled={!cryptoAvailable()} />
           {pwOn && <input type="password" className="field mt-2" placeholder="设置备份密码（至少 8 位）" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" aria-label="备份密码" />}
@@ -318,7 +330,7 @@ export default function ShareStudio() {
             </Button>
           </div>
           <Note className="mt-4">浏览器本地存储可能因系统清理、隐私模式或存储配额而丢失。定期导出备份，并保存在你信任的位置。恢复时在首页或右上角「导入」中选择备份文件即可。</Note>
-        </Card>
+        </section>
       </div>
 
       {/* Hidden source for the device illustration rendered into the card. */}

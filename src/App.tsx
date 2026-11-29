@@ -9,6 +9,7 @@ import { cx } from './ui/primitives';
 import { ImportSheet } from './pages/ImportSheet';
 import { Landing } from './pages/Landing';
 import { RangePicker } from './ui/RangePicker';
+import { FullscreenButton, ImmersiveBar, useImmersiveEffects } from './ui/Immersive';
 
 const Overview = lazy(() => import('./pages/Overview').then((m) => ({ default: m.Overview })));
 const Devices = lazy(() => import('./pages/Devices'));
@@ -136,12 +137,14 @@ function TabBar({ current }: { current: string }) {
 
 function TopBar({ title, showRange }: { title: string; showRange: boolean }) {
   const importFile = useApp((s) => s.importFile);
+  const hasData = useApp((s) => !!s.dataset);
   return (
     <header className="sticky top-0 z-30 -mx-4 mb-6 px-4 pb-3 sm:-mx-6 sm:px-6" style={{ paddingTop: 'calc(12px + var(--safe-top))' }}>
       <div className="absolute inset-0 -z-10 border-b border-line bg-[color-mix(in_srgb,var(--bg-0)_72%,transparent)] backdrop-blur-2xl backdrop-saturate-150" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[28px] font-bold tracking-tight sm:text-[34px]">{title}</h1>
         <div className="flex items-center gap-2">
+          {hasData && <FullscreenButton />}
           <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--fill-strong)] px-3.5 text-[13px] font-medium hover:bg-[var(--fill)]">
             <Icon name="upload" size={16} />
             <span className="hidden sm:inline">导入</span>
@@ -182,6 +185,8 @@ export function App() {
   const model = useModel();
   const systemDark = useSystemDark();
   const { parts } = useRoute();
+  const immersive = useApp((s) => s.immersive);
+  useImmersiveEffects();
 
   useEffect(() => {
     void boot();
@@ -232,10 +237,11 @@ export function App() {
     const showRange = !!dataset && ['overview', 'devices', 'analysis'].includes(page);
     content = (
       <div className="relative z-10 flex">
-        {dataset && <Sidebar current={page} />}
-        <main className="min-w-0 flex-1 px-4 sm:px-6 lg:px-10" style={{ paddingBottom: 'calc(110px + var(--safe-bottom))', paddingLeft: 'max(16px, var(--safe-left))', paddingRight: 'max(16px, var(--safe-right))' }}>
-          <div className="mx-auto max-w-[1180px]">
-            <TopBar title={title} showRange={showRange} />
+        {dataset && !immersive && <Sidebar current={page} />}
+        <main className="min-w-0 flex-1 px-4 sm:px-6 lg:px-10" style={{ paddingBottom: immersive ? 'calc(96px + var(--safe-bottom))' : 'calc(110px + var(--safe-bottom))', paddingLeft: 'max(16px, var(--safe-left))', paddingRight: 'max(16px, var(--safe-right))' }}>
+          <div className={immersive ? 'mx-auto max-w-[1400px]' : 'mx-auto max-w-[1180px]'}>
+            {!immersive && <TopBar title={title} showRange={showRange} />}
+            {immersive && <div style={{ height: 'var(--safe-top)' }} />}
             {!dataset && (
               <button onClick={() => navigate('')} className="mb-4 inline-flex items-center gap-1 text-[14px] text-accent">
                 <Icon name="chevronLeft" size={16} /> 返回首页
@@ -258,7 +264,8 @@ export function App() {
             </Suspense>
           </div>
         </main>
-        {dataset && <TabBar current={page} />}
+        {dataset && !immersive && <TabBar current={page} />}
+        {dataset && <ImmersiveBar current={page} />}
       </div>
     );
   }

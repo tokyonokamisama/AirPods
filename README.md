@@ -86,6 +86,8 @@ SoundArchive 是一个私人耳机聆听档案。导入 iPhone「健康」App �
   </tr>
 </table>
 
+每一页的顶部都是一个深色「舞台」：一个主角数字、一张产品图或一个发光的可视化，光的颜色跟着你的耳机走。点右上角的**全屏**（或按 `F`）进入全屏模式，界面元素全部隐藏，舞台铺满整个屏幕，适合在大屏幕或 iPad 上展示。
+
 此外还有**聆听成就**（百小时旅程、四季同行、年度伙伴、温柔音量……，不设任何鼓励大音量或熬夜的成就），以及 **9 套主题**（Midnight、Snow、Sakura、Ocean、Forest、Lavender、Titanium、Aurora，以及跟随你耳机颜色变化的 Adaptive），支持浅色、深色和跟随系统。
 
 ## 隐私承诺
@@ -134,7 +136,7 @@ npm run dev          # 开发服务器
 npm run build        # 类型检查 + 生产构建 + 构建产物网络审计
 npm run serve        # 预览 dist/（http://localhost:4173）
 npm test             # 单元测试（79 项）
-npm run test:e2e     # 端到端测试（39 项，需先 build）
+npm run test:e2e     # 端到端测试（40 项，需先 build）
 npm run package      # 打包离线发布 zip
 ```
 

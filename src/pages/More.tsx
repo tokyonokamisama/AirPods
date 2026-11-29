@@ -1,5 +1,4 @@
 import { navigate } from '../lib/router';
-import { Card } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 
 const ITEMS = [
@@ -12,19 +11,19 @@ const ITEMS = [
 
 export default function More() {
   return (
-    <Card className="divide-y divide-[var(--hairline)] overflow-hidden">
+    <div className="divide-y divide-[var(--hairline)] border-y border-line">
       {ITEMS.map((i) => (
-        <button key={i.id} onClick={() => navigate(i.id)} className="flex w-full items-center gap-4 px-5 py-4 text-left hover:bg-[var(--fill)]">
+        <button key={i.id} onClick={() => navigate(i.id)} className="flex w-full items-center gap-4 px-1 py-5 text-left transition-colors hover:bg-[var(--fill)]">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--accent-soft)] text-accent">
             <Icon name={i.icon} size={20} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[16px] font-medium">{i.t}</span>
+            <span className="block text-[18px] font-semibold tracking-tight">{i.t}</span>
             <span className="block text-[13px] text-fg3">{i.d}</span>
           </span>
           <Icon name="chevronRight" size={18} className="text-fg3" />
         </button>
       ))}
-    </Card>
+    </div>
   );
 }

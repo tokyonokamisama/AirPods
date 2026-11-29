@@ -4,9 +4,11 @@ import { HIST_BINS, histBinLabel } from '../../stats/cube';
 import { bucketize, rollingDose, LOUD_DB } from '../../stats/query';
 import { ChartCard, LegendItem } from '../../ui/ChartCard';
 import { EChart, baseAxis, useChartTheme } from '../../ui/EChart';
-import { Card, Note, SectionTitle, Stat } from '../../ui/primitives';
+import { Note, SectionTitle } from '../../ui/primitives';
+import { StageHero } from '../../ui/Stage';
+import { GlowRing, rowGlow } from '../../ui/StageViz';
 import { Icon } from '../../ui/Icon';
-import { fmtDay, fmtDuration, fmtHours, fmtPercent } from '../../lib/format';
+import { fmtDay, fmtDuration, fmtHours } from '../../lib/format';
 import { useDeviceTotals, useIsDark } from '../../lib/hooks';
 import { STATUS, resolveColor, withAlpha } from '../../lib/palette';
 import { localDay } from '../../engine/dates';
@@ -26,7 +28,6 @@ export default function Exposure({ row }: { row: number }) {
   const color = row === m.U ? t.accent : resolveColor(m.profiles[row].color, dark);
   const base = color.startsWith('#') ? color : '#4c8dff';
   const totals = useDeviceTotals(m, r.from, r.to);
-  const histTotal = s.hist.reduce((a, b) => a + b, 0);
   const dose = useMemo(() => rollingDose(m.cube, row, r.from, r.to), [m.cube, row, r.from, r.to]);
   const last7 = rollingDose(m.cube, row, m.lastDay, m.lastDay)[0] ?? 0;
   const overDays = Array.from(dose).filter((v) => v > 100).length;
@@ -114,24 +115,37 @@ export default function Exposure({ row }: { row: number }) {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-12 sm:space-y-16">
+      <StageHero
+        glow={rowGlow(m, row)}
+        data-testid="analysis-stage"
+        eyebrow={`等效平均音频暴露 · ${r.label}`}
+        value={hasDb ? s.leq.toFixed(1) : '—'}
+        unit="dB"
+        lead="能量平均、按时长加权。这是耳机播放音量的估算，不是你的听力水平，也不能用于诊断。"
+        stats={[
+          { v: fmtDuration(s.loudSecs), l: '80 dB 及以上' },
+          { v: `${fmtHours(s.validDbSecs)} h`, l: '有效分贝数据' },
+          { v: `${events.length} 次`, l: '系统提醒' },
+        ]}
+        viz={
+          <GlowRing value={last7} size={300} label={`最近 7 天音频暴露剂量 ${Math.round(last7)}%`}>
+            <div className="display-num text-[64px] sm:text-[76px]">{Math.round(last7)}%</div>
+            <div className="mt-2 text-[13px] text-fg2">最近 7 天剂量</div>
+            <div className="mt-0.5 text-[11px] text-fg3">参考值 80 dB × 40 小时 = 100%</div>
+          </GlowRing>
+        }
+      />
+
       <Note>
         这里展示的是健康 App 记录的<b>耳机播放音量（声压级估算）</b>，不是你的听力水平，也不能用于诊断听力损伤。若对听力有任何担忧，请咨询专业医生或听力师。
       </Note>
 
-      <Card className="grid grid-cols-2 gap-6 p-6 sm:grid-cols-3 lg:grid-cols-5">
-        <Stat label="等效平均音频暴露" value={hasDb ? s.leq.toFixed(1) : '—'} unit="dB" sub="能量平均，按时长加权（Leq）" />
-        <Stat label="有效分贝数据" value={fmtHours(s.validDbSecs)} unit="小时" sub={s.totalSecs ? `占记录时长 ${fmtPercent(Math.min(1, s.validDbSecs / s.totalSecs))}` : undefined} />
-        <Stat label="≥80 dB 的时长" value={fmtDuration(s.loudSecs)} sub={histTotal ? `占有效时长 ${fmtPercent(s.loudSecs / histTotal)}` : undefined} />
-        <Stat label="最近 7 天剂量" value={`${Math.round(last7)}%`} sub={`截至 ${fmtDay(m.lastDay, 'short')} · 参考值 100%`} />
-        <Stat label="系统记录的提醒" value={events.length} unit="次" sub="耳机音频暴露事件" />
-      </Card>
-
       {!hasDb ? (
-        <Card className="p-8 text-center text-fg2">所选范围内没有有效的分贝数据。</Card>
+        <section className="border-t border-line pt-6 text-center text-fg2">所选范围内没有有效的分贝数据。</section>
       ) : (
         <>
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-12 lg:grid-cols-2">
             <ChartCard
               title="分贝分布"
               subtitle="各音量区间的记录时长"
@@ -157,7 +171,7 @@ export default function Exposure({ row }: { row: number }) {
             <EChart option={doseOption} height={260} ariaLabel="滚动 7 日剂量折线图" />
           </ChartCard>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-12 lg:grid-cols-2">
             <ChartCard title="不同耳机的音量" subtitle={`${r.label} · 等效平均`} table={{ columns: ['耳机', 'Leq (dB)'], rows: devLeq.map((d) => [d.profile.name, d.stats.leq.toFixed(1)]) }}>
               <EChart option={devOption} height={Math.max(160, devLeq.length * 40 + 30)} ariaLabel="各耳机等效音量条形图" />
             </ChartCard>
@@ -168,7 +182,7 @@ export default function Exposure({ row }: { row: number }) {
         </>
       )}
 
-      <Card className="p-6">
+      <section className="border-t border-line pt-6">
         <SectionTitle title={<span className="text-[19px]">系统记录的提醒事件</span>} subtitle="来自健康数据中的 HeadphoneAudioExposureEvent 记录" />
         {events.length === 0 ? (
           <p className="text-[14px] text-fg2">所选范围内没有耳机音频暴露提醒记录。</p>
@@ -182,9 +196,9 @@ export default function Exposure({ row }: { row: number }) {
             ))}
           </ul>
         )}
-      </Card>
+      </section>
 
-      <Card className="p-6">
+      <section className="border-t border-line pt-6">
         <SectionTitle title={<span className="text-[19px]">计算方法与参考资料</span>} />
         <ul className="space-y-2 text-[13px] leading-relaxed text-fg2">
           <li>· 平均音量使用能量平均：Leq = 10·log10(Σ tᵢ·10^(Lᵢ/10) / Σ tᵢ)，按每条记录的时长加权，而不是对分贝值做算术平均。例如 60 dB 与 80 dB 各 30 分钟，等效平均约为 77 dB，而不是 70 dB。</li>
@@ -202,7 +216,7 @@ export default function Exposure({ row }: { row: number }) {
             </li>
           ))}
         </ul>
-      </Card>
+      </section>
     </div>
   );
 }

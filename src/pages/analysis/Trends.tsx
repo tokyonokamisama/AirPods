@@ -3,7 +3,9 @@ import { q, useModel, useRange } from '../../store/model';
 import { bucketize, comparePeriods, cumulative, movingAverage } from '../../stats/query';
 import { ChartCard, LegendItem } from '../../ui/ChartCard';
 import { EChart, baseAxis, useChartTheme } from '../../ui/EChart';
-import { Card, Segmented, Stat } from '../../ui/primitives';
+import { Segmented } from '../../ui/primitives';
+import { StageHero } from '../../ui/Stage';
+import { GlowSpark, rowGlow } from '../../ui/StageViz';
 import { fmt1, fmtDay, fmtDuration, fmtHours, fmtPercent } from '../../lib/format';
 import { useIsDark } from '../../lib/hooks';
 import { resolveColor, withAlpha } from '../../lib/palette';
@@ -60,15 +62,29 @@ export default function Trends({ row }: { row: number }) {
   );
 
   const yearly = bucketize(s.daily, s.dailyLeq, r.from, 'year');
+  const sparkBuckets = bucketize(s.daily, s.dailyLeq, r.from, len > 400 ? 'month' : len > 60 ? 'week' : 'day');
 
   return (
-    <div className="space-y-5">
-      <Card className="grid grid-cols-2 gap-6 p-6 sm:grid-cols-4">
-        <Stat label={`累计记录 · ${r.label}`} value={fmtHours(s.totalSecs)} unit="小时" />
-        <Stat label="环比（与上一个等长时段）" value={cmp.prevChange === null ? '—' : `${cmp.prevChange >= 0 ? '+' : ''}${fmtPercent(cmp.prevChange)}`} sub={cmp.prevChange === null ? '上一时段没有数据覆盖' : `上一时段 ${fmtHours(cmp.prev)} 小时`} />
-        <Stat label="同比（去年同期）" value={cmp.yoyChange === null ? '—' : `${cmp.yoyChange >= 0 ? '+' : ''}${fmtPercent(cmp.yoyChange)}`} sub={cmp.yoyChange === null ? '去年同期没有数据覆盖' : `去年同期 ${fmtHours(cmp.yoy)} 小时`} />
-        <Stat label="每日平均" value={fmtDuration(s.avgPerDay)} sub={`活跃日 ${fmtDuration(s.avgPerActiveDay)}`} />
-      </Card>
+    <div className="space-y-12 sm:space-y-16">
+      <StageHero
+        glow={rowGlow(m, row)}
+        data-testid="analysis-stage"
+        eyebrow={`${r.label} · 聆听时长`}
+        value={fmtHours(s.totalSecs)}
+        unit="小时"
+        lead={
+          <>
+            {cmp.prevChange === null ? '上一个等长时段没有数据覆盖' : `比上一个等长时段${cmp.prevChange >= 0 ? '多' : '少'} ${fmtPercent(Math.abs(cmp.prevChange))}（${fmtHours(cmp.prev)} 小时）`}
+            {cmp.yoyChange !== null && `，比去年同期${cmp.yoyChange >= 0 ? '多' : '少'} ${fmtPercent(Math.abs(cmp.yoyChange))}`}。
+          </>
+        }
+        stats={[
+          { v: fmtDuration(s.avgPerDay), l: '每日平均' },
+          { v: fmtDuration(s.avgPerActiveDay), l: '活跃日平均' },
+          { v: cmp.yoyChange === null ? '—' : `${cmp.yoyChange >= 0 ? '+' : ''}${fmtPercent(cmp.yoyChange)}`, l: '同比' },
+        ]}
+        viz={<GlowSpark values={sparkBuckets.map((b) => b.secs)} label="聆听时长走势" height={220} />}
+      />
 
       <ChartCard
         title="聆听时长"
@@ -90,7 +106,7 @@ export default function Trends({ row }: { row: number }) {
         <EChart option={option} height={320} ariaLabel="聆听时长柱状图" />
       </ChartCard>
 
-      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
         <ChartCard title="累计使用时长增长" subtitle="所选范围内逐日累计" table={{ columns: ['日期', '累计（小时）'], rows: Array.from(cum).filter((_, i) => i % 7 === 0 || i === cum.length - 1).map((v, k) => [fmtDay(r.from + Math.min(k * 7, cum.length - 1)), fmt1(v / 3600)]) }}>
           <EChart option={cumOption} height={260} ariaLabel="累计时长增长曲线" />
         </ChartCard>

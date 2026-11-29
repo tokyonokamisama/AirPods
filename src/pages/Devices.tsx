@@ -120,7 +120,7 @@ export function DeviceCleanup() {
     );
   };
   return (
-    <Card className="p-5 sm:p-6" data-testid="device-cleanup">
+    <Card className="immersive-hide p-5 sm:p-6" data-testid="device-cleanup">
       <SectionTitle
         title={<span className="text-[20px]">整理耳机</span>}
         subtitle="根据记录自动发现的建议。确认后才会生效，合并后也可以在「编辑与管理」里拆分恢复。"

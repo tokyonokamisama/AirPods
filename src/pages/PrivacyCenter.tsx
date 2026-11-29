@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '../store/app';
 import { useModel } from '../store/model';
 import { storageEstimate } from '../persist/db';
-import { Button, Card, Note, Pill, SectionTitle, Sheet, Toggle } from '../ui/primitives';
+import { Button, Note, Pill, SectionTitle, Sheet, Toggle } from '../ui/primitives';
+import { Stage } from '../ui/Stage';
+import { rowGlow } from '../ui/StageViz';
+import { DEFAULT_GLOW } from '../lib/glow';
 import { Icon } from '../ui/Icon';
 import { fmtBytes, fmtDay, fmtDuration, fmtInt, fmtTimeOfDay } from '../lib/format';
 import { localDay } from '../engine/dates';
@@ -79,18 +82,39 @@ export default function PrivacyCenter() {
   }, [m]);
 
   return (
-    <div className="space-y-6">
-      <Card className="p-6">
-        <SectionTitle title={<span className="text-[21px]">隐私保护设计</span>} />
-        <div className="grid gap-3 sm:grid-cols-2">
+    <div className="space-y-12 sm:space-y-16">
+      <Stage glow={m ? rowGlow(m, m.U) : DEFAULT_GLOW} data-testid="privacy-stage">
+        <div className="grid items-center gap-10 px-6 py-10 sm:px-12 sm:py-14 lg:grid-cols-[1.05fr_1fr] lg:py-16">
+          <div className="relative z-10 min-w-0">
+            <div className="eyebrow">隐私保护设计</div>
+            <h2 className="display-title mt-4 text-[38px] sm:text-[52px]">
+              你的数据，
+              <br />
+              只在这台设备上。
+            </h2>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-fg2 sm:text-[17px]">没有服务器可以接收你的健康数据，因为根本没有服务器。页面在技术上无法建立任何网络连接。</p>
+            <div className="mt-8 grid max-w-md grid-cols-3 divide-x divide-[var(--hairline)]">
+              {[
+                ['0', '网络连接'],
+                [mode === 'archive' ? '本地档案' : '临时', '存储模式'],
+                [m ? fmtInt(m.dataset.table.count) : '0', '耳机记录'],
+              ].map(([v, l], i) => (
+                <div key={l} className={i === 0 ? 'pr-3 sm:pr-6' : 'px-3 sm:px-6'}>
+                  <div className="text-[18px] font-semibold tracking-tight sm:text-[24px]">{v}</div>
+                  <div className="mt-1 text-[12px] text-fg3">{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
           {[
             ['cpu', '本地处理', '文件通过 File API 在浏览器内分块读取，由 Web Worker 流式解压与解析，从不上传。'],
             ['wifiOff', '禁止网络连接', `正式构建使用严格的内容安全策略：connect-src 'none'，页面无法发起任何 fetch / XHR / WebSocket；脚本只允许来自本站。没有统计、追踪、广告或遥测。`],
             ['database', '最小化保存', '只提取耳机相关记录；原始健康数据只存在于解析过程的内存中，完成即释放。默认不持久化任何数据。'],
             ['lock', '由你控制', '开启本地档案后才把耳机分析结果写入 IndexedDB；可随时一键清除。错误信息与日志不包含任何记录内容。'],
           ].map(([ic, t, d]) => (
-            <div key={t} className="flex gap-3 rounded-2xl bg-[var(--fill)] p-4">
-              <span className="text-accent">
+            <div key={t} className="flex gap-3 rounded-2xl bg-white/[0.06] p-4">
+              <span style={{ color: 'var(--glow)' }}>
                 <Icon name={ic} size={20} />
               </span>
               <div>
@@ -100,9 +124,10 @@ export default function PrivacyCenter() {
             </div>
           ))}
         </div>
-      </Card>
+        </div>
+      </Stage>
 
-      <Card className="p-6">
+      <section className="border-t border-line pt-6">
         <SectionTitle title={<span className="text-[21px]">存储状态</span>} />
         <dl className="grid grid-cols-1 gap-x-8 gap-y-3 text-[14px] sm:grid-cols-2">
           <KV k="当前存储模式" v={<Pill tone={mode === 'archive' ? 'accent' : 'neutral'}>{mode === 'archive' ? '本地档案模式' : '临时模式'}</Pill>} />
@@ -121,14 +146,14 @@ export default function PrivacyCenter() {
             清除全部本地数据
           </Button>
         </div>
-      </Card>
+      </section>
 
       {m ? (
         <>
           {m.dataset.imports.map((rep, i) => (
             <ImportCard key={i} rep={rep} index={i} total={m.dataset.imports.length} />
           ))}
-          <Card className="p-6" data-testid="dataset-summary">
+          <section className="border-t border-line pt-6" data-testid="dataset-summary">
             <SectionTitle title={<span className="text-[21px]">当前档案</span>} />
             <dl className="grid grid-cols-1 gap-x-8 gap-y-3 text-[14px] sm:grid-cols-2">
               <KV k="耳机记录（去重后）" v={fmtInt(m.dataset.table.count)} />
@@ -139,9 +164,9 @@ export default function PrivacyCenter() {
               <KV k="耳机音频暴露事件" v={String(m.dataset.events.length)} />
               <KV k="数据来源" v={m.dataset.isDemo ? '合成演示数据' : `${m.dataset.sources.length} 个来源`} />
             </dl>
-          </Card>
+          </section>
 
-          <Card className="p-6">
+          <section className="border-t border-line pt-6">
             <SectionTitle title={<span className="text-[21px]">脱敏数据样例</span>} subtitle="均匀抽取的 12 条记录。默认以「第 N 天」与设备代号显示。" right={<Toggle checked={showReal} onChange={setShowReal} label={<span className="text-[13px]">显示真实信息</span>} />} />
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-left text-[13px] tnum" data-testid="sample-table">
@@ -167,13 +192,13 @@ export default function PrivacyCenter() {
                 </tbody>
               </table>
             </div>
-          </Card>
+          </section>
         </>
       ) : (
-        <Card className="p-6 text-[14px] text-fg2">尚未导入数据。导入后这里会显示文件大小、有效记录、被忽略记录、重复记录等详细统计。</Card>
+        <section className="border-t border-line pt-6 text-[14px] text-fg2">尚未导入数据。导入后这里会显示文件大小、有效记录、被忽略记录、重复记录等详细统计。</section>
       )}
 
-      <Card className="p-6">
+      <section className="border-t border-line pt-6">
         <SectionTitle title={<span className="text-[21px]">统计规则</span>} subtitle="所有数字都按以下规则在本机计算，详见 docs/DATA_RULES.md" />
         <dl className="space-y-3">
           {RULES.map(([k, v]) => (
@@ -183,9 +208,9 @@ export default function PrivacyCenter() {
             </div>
           ))}
         </dl>
-      </Card>
+      </section>
 
-      <Card className="p-6">
+      <section className="border-t border-line pt-6">
         <SectionTitle title={<span className="text-[21px]">数据的局限</span>} />
         <ul className="space-y-2.5">
           {LIMITS.map((l) => (
@@ -198,7 +223,7 @@ export default function PrivacyCenter() {
           ))}
         </ul>
         <Note className="mt-4">无法通过数据验证的指标会被隐藏、标注为「估算」，或交由你手动填写（例如购买价格、型号）。</Note>
-      </Card>
+      </section>
 
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="清除全部本地数据？" labelledBy="clear-title">
         <p className="text-[15px] text-fg2">将删除：当前页面中的所有分析结果、IndexedDB 本地档案、设备命名与购买信息、主题设置。此操作无法撤销。如需保留，请先在「分享与导出」中导出备份。</p>
@@ -237,7 +262,7 @@ function ImportCard({ rep, index, total }: { rep: ImportReport; index: number; t
   const valid = rep.headphoneRecords - rep.invalidRecords - rep.zeroDuration - rep.duplicateRecords;
   const metaKeys = Object.entries(rep.metadataKeys).sort((a, b) => b[1] - a[1]);
   return (
-    <Card className="p-6" data-testid="import-report">
+    <section className="border-t border-line pt-6" data-testid="import-report">
       <SectionTitle title={<span className="text-[21px]">导入记录 {total > 1 ? `#${index + 1}` : ''}</span>} subtitle={rep.fileKind === 'demo' ? '合成演示数据' : rep.fileName} />
       <dl className="grid grid-cols-1 gap-x-8 gap-y-3 text-[14px] sm:grid-cols-2">
         <KV k="文件类型" v={{ zip: 'ZIP 压缩包', xml: 'XML', csv: 'CSV', backup: '备份', demo: '演示' }[rep.fileKind]} />
@@ -273,6 +298,6 @@ function ImportCard({ rep, index, total }: { rep: ImportReport; index: number; t
           ))}
         </Note>
       )}
-    </Card>
+    </section>
   );
 }

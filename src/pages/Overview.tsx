@@ -67,7 +67,7 @@ export function Overview() {
     <div className="space-y-16 sm:space-y-24">
       <div className="space-y-4">
       {(isDemo || (cleanup && (cleanup.duplicates.length > 0 || cleanup.lowUse.length > 0))) && (
-        <div className="space-y-3">
+        <div className="immersive-hide space-y-3">
           {isDemo && (
             <Note tone="warn">
               你正在查看 <b>合成演示数据</b>：由本地算法随机生成，用于展示功能，不代表任何真实用户。导入自己的健康数据后会替换或与之合并。
