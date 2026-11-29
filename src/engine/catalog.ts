@@ -71,16 +71,16 @@ export const MODEL_BY_ID: Record<string, ModelInfo> = Object.fromEntries(MODELS.
  * first-generation colours have no current official photo and fall back to the illustration.
  */
 export const MAX_COLORS = [
-  { id: 'midnight', name: '午夜色', shell: '#3b4150', cushion: '#2b303b', accent: '#252933', photo: true },
-  { id: 'starlight', name: '星光色', shell: '#e3dccf', cushion: '#f3eee4', accent: '#cbc2b1', photo: true },
-  { id: 'blue', name: '蓝色', shell: '#7f9bbd', cushion: '#bccce0', accent: '#6681a3', photo: true },
-  { id: 'purple', name: '紫色', shell: '#b8a7c9', cushion: '#ddd2e8', accent: '#9e8bb1', photo: true },
-  { id: 'orange', name: '橙色', shell: '#e8a77f', cushion: '#f3cfb6', accent: '#d08d63', photo: true },
-  { id: 'space-gray', name: '深空灰', shell: '#5b5d61', cushion: '#3a3b3e', accent: '#2c2d30', photo: false },
-  { id: 'silver', name: '银色', shell: '#d9d7d2', cushion: '#f1efe9', accent: '#bdbbb5', photo: false },
-  { id: 'sky-blue', name: '天蓝色', shell: '#a9bfcd', cushion: '#d9e6ea', accent: '#8aa3b2', photo: false },
-  { id: 'pink', name: '粉色', shell: '#e8c4bd', cushion: '#f2d9d3', accent: '#d2a59c', photo: false },
-  { id: 'green', name: '绿色', shell: '#a7b5a0', cushion: '#d8e3cf', accent: '#8b9b84', photo: false },
+  { id: 'midnight', name: '午夜色', shell: '#3b4150', cushion: '#2b303b', accent: '#252933', photo: true , glow: '#7186c4' },
+  { id: 'starlight', name: '星光色', shell: '#e3dccf', cushion: '#f3eee4', accent: '#cbc2b1', photo: true , glow: '#e9d8b4' },
+  { id: 'blue', name: '蓝色', shell: '#7f9bbd', cushion: '#bccce0', accent: '#6681a3', photo: true , glow: '#7aa7e0' },
+  { id: 'purple', name: '紫色', shell: '#b8a7c9', cushion: '#ddd2e8', accent: '#9e8bb1', photo: true , glow: '#b39ae6' },
+  { id: 'orange', name: '橙色', shell: '#e8a77f', cushion: '#f3cfb6', accent: '#d08d63', photo: true , glow: '#f2a06c' },
+  { id: 'space-gray', name: '深空灰', shell: '#5b5d61', cushion: '#3a3b3e', accent: '#2c2d30', photo: false , glow: '#8d93a0' },
+  { id: 'silver', name: '银色', shell: '#d9d7d2', cushion: '#f1efe9', accent: '#bdbbb5', photo: false , glow: '#d9dbe0' },
+  { id: 'sky-blue', name: '天蓝色', shell: '#a9bfcd', cushion: '#d9e6ea', accent: '#8aa3b2', photo: false , glow: '#93c4e2' },
+  { id: 'pink', name: '粉色', shell: '#e8c4bd', cushion: '#f2d9d3', accent: '#d2a59c', photo: false , glow: '#f2b2a6' },
+  { id: 'green', name: '绿色', shell: '#a7b5a0', cushion: '#d8e3cf', accent: '#8b9b84', photo: false , glow: '#a6c996' },
 ];
 
 export type Confidence = 'high' | 'medium' | 'low' | 'unknown' | 'user';

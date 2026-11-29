@@ -272,3 +272,86 @@ textarea {
     display: none;
   }
 }
+
+/* ---------- Stage (always-dark product section, direction A) ---------- */
+.stage {
+  --glow: #6f8fff;
+  --text-1: #f5f5f7;
+  --text-2: rgba(235, 235, 245, 0.7);
+  --text-3: rgba(235, 235, 245, 0.46);
+  --fill: rgba(255, 255, 255, 0.08);
+  --fill-strong: rgba(255, 255, 255, 0.15);
+  --hairline: rgba(255, 255, 255, 0.1);
+  --card: rgba(30, 30, 34, 0.55);
+  --card-strong: rgba(42, 42, 48, 0.85);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --surface: #070709;
+  color-scheme: dark;
+  color: var(--text-1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #030304;
+  box-shadow: 0 40px 120px -40px color-mix(in srgb, var(--glow) 45%, transparent);
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(52% 70% at 74% 52%, color-mix(in srgb, var(--glow) 52%, transparent), transparent 70%),
+    radial-gradient(38% 50% at 8% 0%, color-mix(in srgb, var(--glow) 20%, transparent), transparent 72%),
+    radial-gradient(60% 40% at 50% 110%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 70%);
+  transition: opacity 0.6s ease;
+}
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  pointer-events: none;
+}
+.floor-glow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 2%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 55%, transparent), transparent);
+  filter: blur(18px);
+  opacity: 0.8;
+}
+
+/* Display numerals: proportional, very tight, lit from above. */
+.display-num {
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 0.84;
+  background: linear-gradient(180deg, #ffffff 30%, color-mix(in srgb, var(--glow) 60%, #ffffff) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.04em;
+}
+.display-title {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* Lighter, cleaner light mode: less haze behind content. */
+[data-scheme='light'] .sa-bg .blob {
+  opacity: 0.3;
+}

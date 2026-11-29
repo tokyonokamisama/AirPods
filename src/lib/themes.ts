@@ -20,7 +20,7 @@ export interface UiPrefs {
   motion: MotionLevel;
 }
 
-export const DEFAULT_PREFS: UiPrefs = { theme: 'midnight', appearance: 'system', accent: null, glass: 0.62, motion: 'full' };
+export const DEFAULT_PREFS: UiPrefs = { theme: 'midnight', appearance: 'dark', accent: null, glass: 0.62, motion: 'full' };
 
 interface Variant {
   bg0: string;

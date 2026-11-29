@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { useApp } from '../store/app';
 import { q, useModel, useRange } from '../store/model';
 import { useDeviceTotals, useIsDark } from '../lib/hooks';
 import { navigate } from '../lib/router';
-import { Button, Card, EmptyState, Field, Note, Pill, Reveal, SectionTitle, Sheet, Stat, Toggle, cx } from '../ui/primitives';
+import { Button, Card, EmptyState, Field, Note, Pill, SectionTitle, Sheet, Toggle, cx } from '../ui/primitives';
 import { DeviceArt } from '../ui/DeviceArt';
 import { Icon } from '../ui/Icon';
 import { CONFIDENCE_LABEL, MAX_COLORS, MODELS, MODEL_BY_ID, honestModelName } from '../engine/catalog';
@@ -16,6 +15,8 @@ import { valueMetrics } from '../stats/value';
 import { fmt1, fmtDay, fmtDuration, fmtHours, fmtInt, fmtMoney, fmtPercent, dayToISO } from '../lib/format';
 import { SLOTS_DARK, SLOTS_LIGHT, SLOT_NAMES, resolveColor } from '../lib/palette';
 import { EChart, baseAxis, useChartTheme } from '../ui/EChart';
+import { Heading, ProductHero, SpecTable, Stage } from '../ui/Stage';
+import { deviceGlow } from '../lib/glow';
 
 export default function Devices({ deviceId }: { deviceId?: string }) {
   const m = useModel();
@@ -53,12 +54,13 @@ export default function Devices({ deviceId }: { deviceId?: string }) {
               aria-selected={isActive}
               onClick={() => navigate(`devices/${encodeURIComponent(d.profile.id)}`, { replace: true })}
               className={cx(
-                'snap-center glass flex w-[168px] shrink-0 flex-col items-center rounded-[24px] p-4 text-center transition-all',
-                isActive ? 'ring-2 ring-[var(--accent)]' : 'opacity-80 hover:opacity-100',
-                d.profile.excluded && !isActive && 'opacity-45 grayscale',
+                'group snap-center relative flex w-[150px] shrink-0 flex-col items-center rounded-[26px] px-3 pb-3 pt-4 text-center transition-all duration-300',
+                isActive ? 'bg-[var(--fill)]' : 'opacity-60 hover:opacity-100',
+                d.profile.excluded && !isActive && 'opacity-35 grayscale',
               )}
             >
-              <DeviceArt modelId={d.profile.modelId} maxColor={d.profile.maxColor} confidence={d.profile.confidence} size={84} />
+              <span className={cx('pointer-events-none absolute left-1/2 top-6 h-16 w-16 -translate-x-1/2 rounded-full blur-2xl transition-opacity duration-500', isActive ? 'opacity-70' : 'opacity-0 group-hover:opacity-40')} style={{ background: deviceGlow(d.profile) }} />
+              <DeviceArt modelId={d.profile.modelId} maxColor={d.profile.maxColor} confidence={d.profile.confidence} size={96} className="relative" />
               <div className="mt-2 w-full truncate text-[14px] font-semibold">{d.profile.name}</div>
               <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-fg2 tnum">
                 <span className="h-2 w-2 rounded-full" style={{ background: d.color }} />
@@ -70,7 +72,7 @@ export default function Devices({ deviceId }: { deviceId?: string }) {
         {excluded.length > 0 && !selectedExcluded && (
           <button
             onClick={() => setShowExcluded((v) => !v)}
-            className="glass flex w-[120px] shrink-0 flex-col items-center justify-center gap-1 rounded-[24px] p-4 text-center text-[13px] text-fg2 hover:text-fg"
+            className="flex w-[120px] shrink-0 flex-col items-center justify-center gap-1 rounded-[26px] p-4 text-center text-[13px] text-fg2 hover:bg-[var(--fill)] hover:text-fg"
             aria-expanded={showExcluded}
             data-testid="toggle-excluded"
           >
@@ -265,124 +267,118 @@ function DeviceDetail({ index }: { index: number }) {
     setProfiles((ps) => updateProfile(ps, p.id, { image: url }));
   };
 
+  const glow = deviceGlow(p);
   return (
-    <div className="space-y-6">
-      {/* Showcase */}
-      <Reveal>
-        <Card className="relative overflow-hidden p-6 sm:p-10" data-testid="device-showcase">
-          <div className="pointer-events-none absolute inset-0 opacity-60" style={{ background: `radial-gradient(60% 70% at 70% 40%, ${color}33, transparent 70%)` }} />
-          <div className="relative grid items-center gap-8 lg:grid-cols-2">
-            <div className="order-2 lg:order-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Pill tone={p.confidence === 'high' || p.confidence === 'user' ? 'good' : p.confidence === 'unknown' ? 'warn' : 'neutral'}>{CONFIDENCE_LABEL[p.confidence]}</Pill>
-                {p.excluded && <Pill tone="warn">已从统计中排除</Pill>}
-                {p.purchase?.inUse === false && <Pill>已不再使用</Pill>}
-              </div>
-              <h2 className="mt-3 text-[36px] font-bold tracking-tight sm:text-[52px]">{p.name}</h2>
-              <p className="mt-1 text-[16px] text-fg2">{honestModelName(p.modelId, p.confidence)}</p>
-              <div className="mt-6 flex items-end gap-2">
-                <span className="hero-num text-[64px] sm:text-[88px]" style={{ color }}>
-                  {fmtHours(s.totalSecs)}
-                </span>
-                <span className="mb-2 text-[18px] text-fg2 sm:mb-3">小时 · {r.label}</span>
-              </div>
-              <p className="mt-2 text-[14px] text-fg2">
-                {span ? (
-                  <>
-                    从 {fmtDay(span[0])} 到 {fmtDay(span[1])}，它陪伴你走过了 {fmtInt(span[1] - span[0] + 1)} 天。
-                  </>
-                ) : (
-                  '暂无记录'
-                )}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                <Button icon="edit" size="sm" onClick={() => setEditing(true)} data-testid="edit-device">
-                  编辑与管理
-                </Button>
-                <Button icon="coin" size="sm" onClick={() => setPurchaseOpen(true)}>
-                  购买信息
-                </Button>
-                <Button
-                  icon={p.excluded ? 'eye' : 'eyeOff'}
-                  size="sm"
-                  data-testid="toggle-exclude-device"
-                  onClick={() => setProfiles((ps) => updateProfile(ps, p.id, { excluded: !p.excluded }))}
-                >
-                  {p.excluded ? '恢复到统计' : '不是我的耳机'}
-                </Button>
-                <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-full bg-[var(--fill-strong)] px-3.5 text-[13px] font-medium">
-                  <Icon name="image" size={15} />
-                  {p.image ? '更换照片' : '使用自己的照片'}
-                  <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && void onImage(e.target.files[0])} />
-                </label>
-                {p.image && (
-                  <Button size="sm" variant="ghost" onClick={() => setProfiles((ps) => updateProfile(ps, p.id, { image: undefined }))}>
-                    移除照片
-                  </Button>
-                )}
-              </div>
+    <div className="space-y-16 sm:space-y-24">
+      {/* STAGE */}
+      <Stage glow={glow} data-testid="device-showcase">
+        <div className="grid items-center gap-4 px-6 pb-10 pt-8 sm:px-12 sm:py-16 lg:grid-cols-[1fr_1.05fr] lg:gap-0">
+          <div className="relative z-10 order-2 min-w-0 lg:order-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Pill tone={p.confidence === 'high' || p.confidence === 'user' ? 'good' : p.confidence === 'unknown' ? 'warn' : 'neutral'}>{CONFIDENCE_LABEL[p.confidence]}</Pill>
+              {p.excluded && <Pill tone="warn">已从统计中排除</Pill>}
+              {p.purchase?.inUse === false && <Pill>已不再使用</Pill>}
             </div>
-            <div className="order-1 flex flex-col items-center lg:order-2">
-              {p.image ? (
-                <motion.img initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} src={p.image} alt={`${p.name} 的照片`} className="aspect-square w-full max-w-[340px] rounded-[32px] object-cover shadow-2xl" />
+            <h2 className="display-title mt-5 break-words text-[44px] sm:text-[72px] lg:text-[80px]">{p.name}</h2>
+            <p className="mt-3 text-[17px] text-fg2">{honestModelName(p.modelId, p.confidence)}</p>
+            <div className="mt-10 flex items-end gap-3">
+              <span className="hero-num display-num text-[76px] sm:text-[120px]">{fmtHours(s.totalSecs)}</span>
+              <span className="mb-2 text-[20px] font-semibold text-fg2 sm:mb-4 sm:text-[26px]">小时</span>
+            </div>
+            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-fg2 sm:text-[17px]">
+              {span ? (
+                <>
+                  从 {fmtDay(span[0])} 到 {fmtDay(span[1])}，它陪伴你走过了 <b className="text-fg">{fmtInt(span[1] - span[0] + 1)}</b> 天。
+                </>
               ) : (
-                <motion.div key={`${p.modelId}-${p.maxColor}`} initial={{ opacity: 0, y: 20, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
-                  <DeviceArt modelId={p.modelId} maxColor={p.maxColor} confidence={p.confidence} tint={p.color.startsWith('#') ? p.color : undefined} size={isMax ? 340 : 300} float />
-                </motion.div>
+                '暂无记录'
               )}
-              {isMax && !p.image && (
-                <div className="mt-4 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="机身配色">
-                  {MAX_COLORS.map((c) => (
-                    <button
-                      key={c.id}
-                      role="radio"
-                      aria-checked={p.maxColor === c.id}
-                      title={c.name}
-                      aria-label={c.name}
-                      onClick={() => setProfiles((ps) => updateProfile(ps, p.id, { maxColor: c.id }))}
-                      className={cx('h-7 w-7 rounded-full border border-black/10 transition-transform hover:scale-110', p.maxColor === c.id && 'ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg-0)]')}
-                      style={{ background: `linear-gradient(135deg, ${c.cushion}, ${c.shell})` }}
-                    />
-                  ))}
-                </div>
-              )}
-              {isMax && !p.image && (
-                <div className="mt-2 text-[12px] text-fg3">
-                  {MAX_COLORS.find((c) => c.id === p.maxColor)?.name ?? '选择你的机身配色'}
-                  {MAX_COLORS.find((c) => c.id === p.maxColor)?.photo === false && ' · 该配色暂无官方产品图，显示示意图'}
-                </div>
+            </p>
+            <div className="mt-8 flex flex-wrap gap-2">
+              <Button icon="edit" size="sm" onClick={() => setEditing(true)} data-testid="edit-device">
+                编辑与管理
+              </Button>
+              <Button icon="coin" size="sm" onClick={() => setPurchaseOpen(true)}>
+                购买信息
+              </Button>
+              <Button
+                icon={p.excluded ? 'eye' : 'eyeOff'}
+                size="sm"
+                data-testid="toggle-exclude-device"
+                onClick={() => setProfiles((ps) => updateProfile(ps, p.id, { excluded: !p.excluded }))}
+              >
+                {p.excluded ? '恢复到统计' : '不是我的耳机'}
+              </Button>
+              <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-full bg-[var(--fill-strong)] px-3.5 text-[13px] font-medium">
+                <Icon name="image" size={15} />
+                {p.image ? '更换照片' : '使用自己的照片'}
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && void onImage(e.target.files[0])} />
+              </label>
+              {p.image && (
+                <Button size="sm" variant="ghost" onClick={() => setProfiles((ps) => updateProfile(ps, p.id, { image: undefined }))}>
+                  移除照片
+                </Button>
               )}
             </div>
           </div>
-        </Card>
-      </Reveal>
+          <div className="order-1 flex flex-col items-center lg:order-2">
+            <ProductHero profile={p} size={isMax ? 460 : 420} className="w-full max-w-[230px] sm:max-w-[480px]" />
+            {isMax && !p.image && (
+              <div className="mt-4 flex flex-wrap justify-center gap-2.5" role="radiogroup" aria-label="机身配色">
+                {MAX_COLORS.map((c) => (
+                  <button
+                    key={c.id}
+                    role="radio"
+                    aria-checked={p.maxColor === c.id}
+                    title={c.name}
+                    aria-label={c.name}
+                    onClick={() => setProfiles((ps) => updateProfile(ps, p.id, { maxColor: c.id }))}
+                    className={cx('h-7 w-7 rounded-full border border-white/15 transition-transform hover:scale-110', p.maxColor === c.id && 'ring-2 ring-white/90 ring-offset-2 ring-offset-[#030304]')}
+                    style={{ background: `linear-gradient(135deg, ${c.cushion}, ${c.shell})` }}
+                  />
+                ))}
+              </div>
+            )}
+            {isMax && !p.image && (
+              <div className="mt-3 text-[12px] text-fg3">
+                {MAX_COLORS.find((c) => c.id === p.maxColor)?.name ?? '选择你的机身配色'}
+                {MAX_COLORS.find((c) => c.id === p.maxColor)?.photo === false && ' · 该配色暂无官方产品图，显示示意图'}
+              </div>
+            )}
+          </div>
+        </div>
+      </Stage>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Reveal>
-          <Card className="grid grid-cols-2 gap-x-6 gap-y-7 p-6 sm:p-8" data-testid="device-stats">
-            <Stat label="首次使用记录" icon="calendar" accent={color} value={span ? fmtDay(span[0], 'short') : '—'} sub={span ? fmtDay(span[0]).slice(0, 5) : undefined} />
-            <Stat label="最近使用记录" icon="clock" accent={color} value={span ? fmtDay(span[1], 'short') : '—'} sub={span ? fmtDay(span[1]).slice(0, 5) : undefined} />
-            <Stat label="已记录时间跨度" icon="path" accent={color} value={span ? fmtInt(span[1] - span[0] + 1) : 0} unit="天" />
-            <Stat label="使用天数" icon="grid" accent={color} value={fmtInt(s.activeDays)} unit="天" sub={r.label} />
-            <Stat label="日均使用" icon="chart" accent={color} value={fmtDuration(spanDays ? s.totalSecs / spanDays : 0)} sub="在其使用跨度内平均" />
-            <Stat label="活跃日平均" icon="sun" accent={color} value={fmtDuration(s.avgPerActiveDay)} />
-            <Stat label="占全部设备时长" icon="heart" accent={color} value={fmtPercent(share)} sub={`全部耳机覆盖 ${fmtHours(all.totalSecs)} h`} />
-            <Stat label="最长单日" icon="moon" accent={color} value={s.longestDay ? fmtDuration(s.longestDay.secs) : '—'} sub={s.longestDay ? fmtDay(s.longestDay.day) : undefined} />
-            <Stat label="最长连续活跃" icon="spark" accent={color} value={s.longestStreak?.length ?? 0} unit="天" />
-            <Stat label="等效平均音量" icon="wave" accent={color} value={Number.isFinite(s.leq) ? s.leq.toFixed(1) : '—'} unit="dB" />
-          </Card>
-        </Reveal>
-        <Reveal delay={0.05}>
-          <ValueCard p={p} value={value} totalSecs={allTime.totalSecs} color={color} onEdit={() => setPurchaseOpen(true)} />
-        </Reveal>
-      </div>
+      {/* SPECS */}
+      <section>
+        <Heading kicker="Specs" title="使用档案" right={<span className="text-[13px] text-fg3">{r.label}</span>} />
+        <SpecTable
+          data-testid="device-stats"
+          rows={[
+            { label: '首次使用记录', value: span ? fmtDay(span[0]) : '—' },
+            { label: '最近使用记录', value: span ? fmtDay(span[1]) : '—' },
+            { label: '已记录时间跨度', value: `${span ? fmtInt(span[1] - span[0] + 1) : 0} 天` },
+            { label: '使用天数', value: `${fmtInt(s.activeDays)} 天` },
+            { label: '日均使用', value: fmtDuration(spanDays ? s.totalSecs / spanDays : 0), sub: '在其使用跨度内平均' },
+            { label: '活跃日平均', value: fmtDuration(s.avgPerActiveDay) },
+            { label: '占全部设备时长', value: fmtPercent(share), sub: `全部耳机覆盖 ${fmtHours(all.totalSecs)} 小时` },
+            { label: '最长单日', value: s.longestDay ? fmtDuration(s.longestDay.secs) : '—', sub: s.longestDay ? fmtDay(s.longestDay.day) : undefined },
+            { label: '最长连续活跃', value: `${s.longestStreak?.length ?? 0} 天` },
+            { label: '等效平均音量', value: Number.isFinite(s.leq) ? `${s.leq.toFixed(1)} dB` : '—', sub: '能量平均，按时长加权' },
+          ]}
+        />
+      </section>
 
-      <Reveal>
-        <Card className="p-6">
-          <SectionTitle title="最近使用趋势" subtitle={`${fmtDay(trendFrom)} – ${fmtDay(trendTo)} · 柱为当日，线为 7 日移动平均`} />
-          <EChart option={trendOption} height={240} ariaLabel={`${p.name} 最近 180 天使用趋势`} />
-        </Card>
-      </Reveal>
+      <section className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-14">
+        <ValueCard p={p} value={value} totalSecs={allTime.totalSecs} color={color} onEdit={() => setPurchaseOpen(true)} />
+        <div className="min-w-0">
+          <Heading kicker="Recently" title="最近使用趋势" />
+          <p className="-mt-3 mb-4 text-[13px] text-fg3">
+            {fmtDay(trendFrom)} – {fmtDay(trendTo)} · 柱为当日，线为 7 日移动平均
+          </p>
+          <EChart option={trendOption} height={260} ariaLabel={`${p.name} 最近 180 天使用趋势`} />
+        </div>
+      </section>
 
       <ManageSheet open={editing} onClose={() => setEditing(false)} p={p} />
       <PurchaseSheet open={purchaseOpen} onClose={() => setPurchaseOpen(false)} p={p} />
