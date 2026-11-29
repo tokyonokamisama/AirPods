@@ -11,6 +11,7 @@ import { navigate } from '../lib/router';
 import { bucketize, comparePeriods } from '../stats/query';
 import { EChart, baseAxis, useChartTheme } from '../ui/EChart';
 import { CONFIDENCE_LABEL } from '../engine/catalog';
+import { suggestCleanup } from '../stats/cleanup';
 
 export function Overview() {
   const m = useModel();
@@ -25,6 +26,7 @@ export function Overview() {
 
   const monthly = useMemo(() => (s && r ? bucketize(s.daily, s.dailyLeq, r.from, r.to - r.from > 120 ? 'month' : 'week') : []), [s, r]);
   const cmp = m && r && r.to - r.from < 400 ? comparePeriods(m.cube, m.U, r.from, r.to) : null;
+  const cleanup = useMemo(() => (m ? suggestCleanup(m.cube, m.profiles) : null), [m]);
 
   const option = useMemo(
     () => ({
@@ -52,6 +54,8 @@ export function Overview() {
   }
 
   const eq = equivalents(s.totalSecs);
+  const shown = devices.filter((d) => !d.profile.excluded);
+  const excludedCount = devices.length - shown.length;
   const top = devices.find((d) => !d.profile.excluded && d.stats.totalSecs > 0);
 
   return (
@@ -60,6 +64,15 @@ export function Overview() {
         <Note tone="warn">
           你正在查看 <b>合成演示数据</b>：由本地算法随机生成，用于展示功能，不代表任何真实用户。导入自己的健康数据后会替换或与之合并。
         </Note>
+      )}
+
+      {cleanup && (cleanup.duplicates.length > 0 || cleanup.lowUse.length > 0) && (
+        <button onClick={() => navigate('devices')} className="block w-full text-left" data-testid="cleanup-hint">
+          <Note>
+            {[cleanup.duplicates.length ? `发现 ${cleanup.duplicates.length} 组可能重复的耳机` : '', cleanup.lowUse.length ? `${cleanup.lowUse.length} 副很少使用的设备` : ''].filter(Boolean).join('，')}
+            。<span className="font-medium text-accent">去「耳机档案」整理 →</span>
+          </Note>
+        </button>
       )}
 
       {/* HERO */}
@@ -113,7 +126,7 @@ export function Overview() {
       {/* KPI GRID */}
       <Reveal delay={0.05}>
         <Card className="grid grid-cols-2 gap-x-6 gap-y-7 p-6 sm:grid-cols-3 sm:p-8 lg:grid-cols-5" data-testid="kpis">
-          <Stat icon="headphones" label="已识别设备" value={devices.filter((d) => d.stats.totalSecs > 0).length} unit="副" sub={`共 ${m.profiles.length} 个设备档案`} />
+          <Stat icon="headphones" label="已识别设备" value={shown.filter((d) => d.stats.totalSecs > 0).length} unit="副" sub={excludedCount ? `另有 ${excludedCount} 副已排除` : `共 ${m.profiles.length} 个设备档案`} />
           <Stat icon="calendar" label="首次记录" value={fmtDay(s.coverageFrom, 'short')} sub={`${fmtDay(s.coverageFrom).slice(0, 5)}`} />
           <Stat icon="clock" label="最近记录" value={fmtDay(s.coverageTo, 'short')} sub={`${fmtDay(s.coverageTo).slice(0, 5)}`} />
           <Stat icon="chart" label="每日平均" value={fmtDuration(s.avgPerDay)} sub={`活跃日平均 ${fmtDuration(s.avgPerActiveDay)}`} />
@@ -137,7 +150,7 @@ export function Overview() {
           <Card className="p-6">
             <SectionTitle title="设备排行" subtitle="按所选时间范围内的记录时长" right={<Button size="sm" variant="ghost" onClick={() => navigate('devices')}>全部 <Icon name="chevronRight" size={14} /></Button>} />
             <ul className="space-y-3" data-testid="device-ranking">
-              {devices.slice(0, 6).map((d) => (
+              {shown.slice(0, 6).map((d) => (
                 <li key={d.profile.id}>
                   <button onClick={() => navigate(`devices/${encodeURIComponent(d.profile.id)}`)} className="flex w-full items-center gap-3 rounded-2xl p-1.5 text-left hover:bg-[var(--fill)]">
                     <DeviceArt modelId={d.profile.modelId} maxColor={d.profile.maxColor} confidence={d.profile.confidence} size={44} />
@@ -145,7 +158,6 @@ export function Overview() {
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-[15px] font-medium">
                           {d.profile.name}
-                          {d.profile.excluded && <span className="ml-1 text-[12px] text-fg3">（已排除）</span>}
                         </span>
                         <span className="shrink-0 text-[13px] text-fg2 tnum">{fmtHours(d.stats.totalSecs)} h</span>
                       </div>

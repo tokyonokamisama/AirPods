@@ -87,6 +87,7 @@ export function computeAchievements(c: Cube, profileNames: string[]): Achievemen
   // Annual partner: the same headphone recorded in two consecutive calendar years.
   let partner: { day: number; name: string } | null = null;
   for (let p = 0; p < c.P; p++) {
+    if (c.excluded[p]) continue;
     let prevYear = -1;
     for (let d = 0; d < c.nDays; d++) {
       if (daySecs(c, p, d) < ACTIVE_DAY_MIN_SECS) continue;
@@ -110,7 +111,7 @@ export function computeAchievements(c: Cube, profileNames: string[]): Achievemen
   });
 
   // Collection: 3 different headphones.
-  const withData = Array.from({ length: c.P }, (_, p) => p).filter((p) => c.records[p] > 0);
+  const withData = Array.from({ length: c.P }, (_, p) => p).filter((p) => c.records[p] > 0 && !c.excluded[p]);
   const firstUse = withData.map((p) => {
     for (let d = 0; d < c.nDays; d++) if (daySecs(c, p, d) > 0) return c.dayMin + d;
     return Infinity;

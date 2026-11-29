@@ -54,6 +54,26 @@ const multi = generateSamples({ seed: 2, startDay: D0, endDay: D1, devices: mult
 write('multi.zip', exportZip(xmlOf(multi, multiDevs)));
 write('multi.xml', xmlOf(multi, multiDevs));
 
+// 2b. Device clean-up scenario: the same buds under two addresses, a renamed headphone without an
+//     identifier, and two barely used devices that are probably not the user's.
+const cleanupDevs: SynthDevice[] = [
+  { ...PRO, fromDay: D0, toDay: D1, weight: 3 },
+  { name: 'Redmi AirDots 3 Pro', manufacturer: 'Xiaomi', localIdentifier: 'C0-00-00-00-00-01', fromDay: D0, toDay: D0 + 300, weight: 2, meanDb: 70, sdDb: 5 },
+  { name: 'Redmi AirDots 3 Pro', manufacturer: 'Xiaomi', localIdentifier: 'C0-00-00-00-00-02', fromDay: D0 + 301, toDay: D0 + 600, weight: 2, meanDb: 70, sdDb: 5 },
+  { name: 'AirPods Max', manufacturer: 'Apple Inc.', model: '0x200a', fromDay: D0 + 100, toDay: D0 + 160, weight: 1, meanDb: 72, sdDb: 5 },
+  { name: '直實的AirPods Max', manufacturer: 'Apple Inc.', model: '0x200a', fromDay: D0 + 161, toDay: D1, weight: 1, meanDb: 72, sdDb: 5 },
+  { name: 'HP Wireless Headset', manufacturer: 'HP', localIdentifier: 'C0-00-00-00-00-05', fromDay: D0 + 400, toDay: D0 + 401, weight: 0.3, meanDb: 68, sdDb: 5 },
+  { name: 'AirPods', manufacturer: 'Apple Inc.', localIdentifier: 'C0-00-00-00-00-06', fromDay: D0 + 500, toDay: D0 + 501, weight: 0.3, meanDb: 66, sdDb: 5 },
+];
+const cleanupSamples = generateSamples({ seed: 21, startDay: D0, endDay: D1, devices: cleanupDevs, tz: 480, meanMinutes: 140, skipProb: 0.1, sourceName: 'Synthetic iPhone' });
+// Deterministic short sessions for the two rarely used devices (random selection may skip them).
+for (const [dev, day, mins] of [[5, 400, 40], [5, 401, 25], [6, 500, 60], [6, 501, 70]] as const) {
+  const start = (D0 + day) * DAY_MS + 15 * 3_600_000 - 480 * 60_000;
+  cleanupSamples.push({ start, end: start + mins * 60_000, tz: 480, value: 67, device: dev, source: 'Synthetic iPhone' });
+}
+cleanupSamples.sort((a, b) => a.start - b.start);
+write('cleanup.zip', exportZip(xmlOf(cleanupSamples, cleanupDevs)));
+
 // 3. Edge cases: duplicates, overlaps, cross-midnight, DST/time-zone changes, invalid dB, missing device.
 const L = (y: number, m: number, d: number, h: number, mi: number, tz: number) => Date.UTC(y, m - 1, d, h, mi) - tz * 60_000;
 const edge: SynthSample[] = [

@@ -22,7 +22,7 @@ export interface Model {
   todayDay: number;
   years: number[];
   eventDays: number[];
-  /** Profiles with at least one record, in profile order. */
+  /** Non-excluded profiles with at least one record, in profile order. */
   activeProfiles: number[];
 }
 
@@ -53,7 +53,7 @@ export function buildModel(dataset: Dataset, profiles: DeviceProfile[]): Model {
     todayDay,
     years: availableYears(cube),
     eventDays: dataset.events.map((e) => localDay(e.start, e.tz)),
-    activeProfiles: profiles.map((_, i) => i).filter((i) => cube.records[i] > 0),
+    activeProfiles: profiles.map((_, i) => i).filter((i) => cube.records[i] > 0 && !profiles[i].excluded),
   };
   cache = { ds: dataset, key, model };
   return model;

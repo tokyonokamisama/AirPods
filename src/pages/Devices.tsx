@@ -10,6 +10,8 @@ import { Icon } from '../ui/Icon';
 import { CONFIDENCE_LABEL, MAX_COLORS, MODELS, MODEL_BY_ID, honestModelName } from '../engine/catalog';
 import { mergeProfiles, splitProfile, updateProfile, type DeviceProfile, type PurchaseInfo } from '../stats/profiles';
 import { cachedSpan, movingAverage } from '../stats/query';
+import { suggestCleanup } from '../stats/cleanup';
+import { dayParts } from '../engine/dates';
 import { valueMetrics } from '../stats/value';
 import { fmt1, fmtDay, fmtDuration, fmtHours, fmtInt, fmtMoney, fmtPercent, dayToISO } from '../lib/format';
 import { SLOTS_DARK, SLOTS_LIGHT, SLOT_NAMES, resolveColor } from '../lib/palette';
@@ -19,7 +21,11 @@ export default function Devices({ deviceId }: { deviceId?: string }) {
   const m = useModel();
   const r = useRange();
   const totals = useDeviceTotals(m, r?.from ?? 0, r?.to ?? -1);
-  const selectedId = deviceId && m?.profiles.some((p) => p.id === deviceId) ? deviceId : totals[0]?.profile.id;
+  const active = totals.filter((d) => !d.profile.excluded);
+  const excluded = totals.filter((d) => d.profile.excluded);
+  const selectedId = deviceId && m?.profiles.some((p) => p.id === deviceId) ? deviceId : (active[0] ?? totals[0])?.profile.id;
+  const selectedExcluded = !!m?.profiles.find((p) => p.id === selectedId)?.excluded;
+  const [showExcluded, setShowExcluded] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -30,34 +36,187 @@ export default function Devices({ deviceId }: { deviceId?: string }) {
   if (!m || !r) return null;
   if (!totals.length) return <EmptyState icon="headphones" title="还没有耳机记录" />;
   const idx = m.profiles.findIndex((p) => p.id === selectedId);
+  const rail = showExcluded || selectedExcluded ? [...active, ...excluded] : active;
 
   return (
     <div className="space-y-6">
+      <DeviceCleanup />
       {/* Horizontal selector */}
       <div ref={railRef} className="no-scrollbar snap-x-mandatory -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6" role="tablist" aria-label="选择耳机">
-        {totals.map((d) => {
-          const active = d.profile.id === selectedId;
+        {rail.map((d) => {
+          const isActive = d.profile.id === selectedId;
           return (
             <button
               key={d.profile.id}
               data-id={d.profile.id}
               role="tab"
-              aria-selected={active}
+              aria-selected={isActive}
               onClick={() => navigate(`devices/${encodeURIComponent(d.profile.id)}`, { replace: true })}
-              className={cx('snap-center glass flex w-[168px] shrink-0 flex-col items-center rounded-[24px] p-4 text-center transition-all', active ? 'ring-2 ring-[var(--accent)]' : 'opacity-80 hover:opacity-100')}
+              className={cx(
+                'snap-center glass flex w-[168px] shrink-0 flex-col items-center rounded-[24px] p-4 text-center transition-all',
+                isActive ? 'ring-2 ring-[var(--accent)]' : 'opacity-80 hover:opacity-100',
+                d.profile.excluded && !isActive && 'opacity-45 grayscale',
+              )}
             >
               <DeviceArt modelId={d.profile.modelId} maxColor={d.profile.maxColor} confidence={d.profile.confidence} size={84} />
               <div className="mt-2 w-full truncate text-[14px] font-semibold">{d.profile.name}</div>
               <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-fg2 tnum">
                 <span className="h-2 w-2 rounded-full" style={{ background: d.color }} />
-                {fmtHours(d.stats.totalSecs)} h
+                {fmtHours(d.stats.totalSecs)} h{d.profile.excluded && ' · 已排除'}
               </div>
             </button>
           );
         })}
+        {excluded.length > 0 && !selectedExcluded && (
+          <button
+            onClick={() => setShowExcluded((v) => !v)}
+            className="glass flex w-[120px] shrink-0 flex-col items-center justify-center gap-1 rounded-[24px] p-4 text-center text-[13px] text-fg2 hover:text-fg"
+            aria-expanded={showExcluded}
+            data-testid="toggle-excluded"
+          >
+            <Icon name={showExcluded ? 'eyeOff' : 'eye'} size={20} />
+            {showExcluded ? '收起已排除' : `已排除 ${excluded.length} 副`}
+          </button>
+        )}
       </div>
       {idx >= 0 && <DeviceDetail key={selectedId} index={idx} />}
     </div>
+  );
+}
+
+function dotDay(day: number) {
+  const p = dayParts(day);
+  return `${p.y}.${p.m}.${p.d}`;
+}
+
+/** Merge / exclude suggestions (see stats/cleanup.ts). Suggestions only — the user decides. */
+export function DeviceCleanup() {
+  const m = useModel();
+  const setProfiles = useApp((s) => s.setProfiles);
+  const showToast = useApp((s) => s.showToast);
+  const sug = useMemo(() => (m ? suggestCleanup(m.cube, m.profiles) : null), [m]);
+  if (!m || !sug || (!sug.duplicates.length && !sug.lowUse.length)) return null;
+  const P = m.profiles;
+  const info = (i: number) => {
+    const span = cachedSpan(m.cube, i);
+    const secs = q(m, i, m.cube.dayMin, m.cube.dayMax).totalSecs;
+    return { secs, span };
+  };
+  const Mini = ({ i }: { i: number }) => {
+    const p = P[i];
+    const x = info(i);
+    return (
+      <div className="flex min-w-0 items-center gap-2.5">
+        <DeviceArt modelId={p.modelId} maxColor={p.maxColor} confidence={p.confidence} size={44} />
+        <div className="min-w-0">
+          <div className="truncate text-[14px] font-medium">{p.name}</div>
+          <div className="text-[12px] text-fg3 tnum">
+            {fmtHours(x.secs)} h{x.span ? ` · ${dotDay(x.span[0])} – ${dotDay(x.span[1])}` : ''}
+          </div>
+        </div>
+      </div>
+    );
+  };
+  return (
+    <Card className="p-5 sm:p-6" data-testid="device-cleanup">
+      <SectionTitle
+        title={<span className="text-[20px]">整理耳机</span>}
+        subtitle="根据记录自动发现的建议。确认后才会生效，合并后也可以在「编辑与管理」里拆分恢复。"
+      />
+      {sug.duplicates.length > 0 && (
+        <div className="space-y-3">
+          <div className="text-[14px] font-semibold">可能是同一副耳机</div>
+          {sug.duplicates.map((d) => (
+            <div key={d.key} className="rounded-2xl bg-[var(--fill)] p-4" data-testid="dup-suggestion">
+              <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
+                <Mini i={d.keep} />
+                <span className="hidden text-fg3 sm:block">
+                  <Icon name="merge" size={18} />
+                </span>
+                <Mini i={d.merge} />
+              </div>
+              <ul className="mt-3 space-y-0.5 text-[12px] text-fg2">
+                {d.reasons.map((r) => (
+                  <li key={r}>· {r}</li>
+                ))}
+              </ul>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="primary"
+                  icon="merge"
+                  data-testid="dup-merge"
+                  onClick={() => {
+                    const keep = P[d.keep];
+                    const merge = P[d.merge];
+                    setProfiles((ps) => mergeProfiles(ps, keep.id, [merge.id]));
+                    showToast(`已合并到「${keep.name}」，可在编辑与管理中拆分恢复`, 'good');
+                  }}
+                >
+                  合并为一副
+                </Button>
+                <Button
+                  size="sm"
+                  data-testid="dup-dismiss"
+                  onClick={() => {
+                    const keep = P[d.keep];
+                    setProfiles((ps) => updateProfile(ps, keep.id, { notDuplicateOf: [...(keep.notDuplicateOf ?? []), P[d.merge].id] }));
+                  }}
+                >
+                  不是同一副
+                </Button>
+              </div>
+            </div>
+          ))}
+          <p className="text-[12px] leading-relaxed text-fg3">
+            同一副耳机被记成两个设备，常见原因：改过名字；真无线耳机左右两只轮流作为主耳机连接（各有自己的蓝牙地址）；重新配对后标识变化。合并后，两者重叠的时间只计算一次。
+          </p>
+        </div>
+      )}
+      {sug.lowUse.length > 0 && (
+        <div className={cx('space-y-3', sug.duplicates.length > 0 && 'mt-6')}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[14px] font-semibold">很少使用的设备</div>
+            {sug.lowUse.length > 1 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  const ids = sug.lowUse.map((l) => P[l.index].id);
+                  setProfiles((ps) => ps.map((p) => (ids.includes(p.id) ? { ...p, excluded: true } : p)));
+                  showToast(`已排除 ${ids.length} 副设备，可在列表末尾的「已排除」中恢复`, 'good');
+                }}
+              >
+                全部排除
+              </Button>
+            )}
+          </div>
+          {sug.lowUse.map((l) => (
+            <div key={P[l.index].id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--fill)] p-3.5" data-testid="lowuse-suggestion">
+              <Mini i={l.index} />
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  data-testid="lowuse-exclude"
+                  onClick={() => {
+                    setProfiles((ps) => updateProfile(ps, P[l.index].id, { excluded: true }));
+                    showToast(`已排除「${P[l.index].name}」`, 'good');
+                  }}
+                >
+                  不是我的，排除
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setProfiles((ps) => updateProfile(ps, P[l.index].id, { keepLowUse: true }))}>
+                  是我的
+                </Button>
+              </div>
+            </div>
+          ))}
+          <p className="text-[12px] leading-relaxed text-fg3">
+            这些设备的记录不到总时长的 1%。常见情况：借别人的耳机连过一下、试戴，或者车载音响、音箱的蓝牙「设备类型」被设成了耳机。排除后不计入任何统计，但不会删除数据，随时可以恢复。
+          </p>
+        </div>
+      )}
+    </Card>
   );
 }
 
@@ -142,6 +301,14 @@ function DeviceDetail({ index }: { index: number }) {
                 </Button>
                 <Button icon="coin" size="sm" onClick={() => setPurchaseOpen(true)}>
                   购买信息
+                </Button>
+                <Button
+                  icon={p.excluded ? 'eye' : 'eyeOff'}
+                  size="sm"
+                  data-testid="toggle-exclude-device"
+                  onClick={() => setProfiles((ps) => updateProfile(ps, p.id, { excluded: !p.excluded }))}
+                >
+                  {p.excluded ? '恢复到统计' : '不是我的耳机'}
                 </Button>
                 <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-full bg-[var(--fill-strong)] px-3.5 text-[13px] font-medium">
                   <Icon name="image" size={15} />

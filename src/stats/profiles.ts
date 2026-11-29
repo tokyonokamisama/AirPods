@@ -38,6 +38,10 @@ export interface DeviceProfile {
   image?: string;
   purchase?: PurchaseInfo;
   excluded?: boolean;
+  /** Profiles the user said are NOT the same headphone (suppresses merge suggestions). */
+  notDuplicateOf?: string[];
+  /** User confirmed this rarely used device is theirs (suppresses the low-use suggestion). */
+  keepLowUse?: boolean;
 }
 
 /** Fixed-order categorical slots (see lib/palette.ts). The 9th+ device gets the neutral "other". */
