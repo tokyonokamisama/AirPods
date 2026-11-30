@@ -4,3 +4,8 @@ Source: https://www.apple.com/airpods/compare/ (retrieved 2026-11-28; trimmed an
 They are bundled locally so the app never loads anything from the network at runtime.
 These images are NOT covered by the project's MIT licence. AirPods is a trademark of Apple Inc.
 SoundArchive is an independent project and is not affiliated with or endorsed by Apple.
+
+redmi-airdots-3-pro-genshin.webp is © Xiaomi Inc.
+Source: https://www.mi.com/redmiairdots3pro-genshinImpact (product page image; retrieved 2026-11-30; padded to a square and converted to WebP).
+Bundled locally like the images above. Not covered by the project's MIT licence. Redmi and AirDots are trademarks of Xiaomi Inc.;
+Genshin Impact is a trademark of miHoYo / HoYoverse. SoundArchive is not affiliated with or endorsed by Xiaomi or HoYoverse.

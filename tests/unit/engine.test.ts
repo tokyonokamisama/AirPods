@@ -115,6 +115,8 @@ describe('official product photos', () => {
     // Third-party devices never get an Apple photo.
     expect(productPhoto('sony-generic', 'low')).toBeNull();
     expect(productPhoto('beats-studio-buds', 'high')).toBeNull();
+    expect(productPhoto('redmi-airdots-3-pro-genshin', 'medium')).toBe('redmi-airdots-3-pro-genshin');
+    expect(productPhoto('redmi-airdots-3-pro', 'medium')).toBeNull(); // no official photo bundled for the regular edition
     // AirPods Max: photo per colour, only for colours Apple currently photographs.
     expect(productPhoto('airpods-max', 'high', 'orange')).toBe('airpods-max-orange');
     expect(productPhoto('airpods-max', 'high')).toBe('airpods-max-midnight');
