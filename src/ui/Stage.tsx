@@ -10,16 +10,22 @@ import { useApp } from '../store/app';
 import type { DeviceProfile } from '../stats/profiles';
 import { DeviceArt } from './DeviceArt';
 import { cx } from './primitives';
+import { LyricDrift } from './LyricDrift';
 
-export function Stage({ glow, children, className, ...rest }: { glow: string; children: ReactNode; className?: string } & Record<string, unknown>) {
+/**
+ * `lyricsFor`: device whose lyric lines flow behind this stage (undefined = lines for every
+ * stage); `lyrics={false}` turns the flowing lyrics off for this stage.
+ */
+export function Stage({ glow, children, className, lyricsFor, lyrics = true, ...rest }: { glow: string; children: ReactNode; className?: string; lyricsFor?: string | null; lyrics?: boolean } & Record<string, unknown>) {
   return (
     <section className={cx('stage -mx-4 sm:mx-0 sm:rounded-[40px]', className)} style={{ '--glow': glow } as CSSProperties} {...rest}>
+      {lyrics && <LyricDrift deviceId={lyricsFor} />}
       {children}
     </section>
   );
 }
 
-function useMotionOk() {
+export function useMotionOk() {
   const pref = useApp((s) => s.prefs.motion);
   const reduce = useReducedMotion();
   return pref === 'full' && !reduce;

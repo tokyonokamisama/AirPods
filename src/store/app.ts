@@ -9,6 +9,7 @@ import { DEFAULT_PREFS, type UiPrefs } from '../lib/themes';
 import { startDemoImport, startFileImport, type ImportHandle } from '../lib/importClient';
 import { LS_KEYS, idbDeleteDatabase, idbDel, idbGet, idbSet, lsClear, lsGet, lsSet, requestPersistence } from '../persist/db';
 import { decodeBackup, isEncryptedBackup, payloadToDataset } from '../persist/backup';
+import { mergeSnippets, sanitizeSnippets, type LyricSnippet } from '../lib/lyrics';
 
 export type RangeKind = 'all' | '365' | '180' | '90' | '30' | '7' | 'custom' | 'year' | 'month';
 export interface RangeSpec {
@@ -29,7 +30,7 @@ export interface ImportUi {
   fileSize: number;
   startedAt: number;
   usingWorker: boolean;
-  pending: { dataset: Dataset; profiles?: DeviceProfile[]; prefs?: UiPrefs; report: ParsedImport['report'] | null } | null;
+  pending: { dataset: Dataset; profiles?: DeviceProfile[]; prefs?: UiPrefs; lyrics?: LyricSnippet[]; report: ParsedImport['report'] | null } | null;
   backupFile: File | null;
 }
 
@@ -45,6 +46,8 @@ interface AppState {
   booted: boolean;
   dataset: Dataset | null;
   profiles: DeviceProfile[];
+  /** User-pasted lyric lines for the flowing stage background. Stays on this device. */
+  lyrics: LyricSnippet[];
   mode: StorageMode;
   prefs: UiPrefs;
   range: RangeSpec;
@@ -68,6 +71,7 @@ interface AppState {
   dismissImport: () => void;
   submitBackupPassword: (password: string) => Promise<void>;
   setProfiles: (fn: (p: DeviceProfile[]) => DeviceProfile[]) => void;
+  setLyrics: (fn: (l: LyricSnippet[]) => LyricSnippet[]) => void;
   setMode: (m: StorageMode) => Promise<void>;
   saveNow: () => Promise<void>;
   clearAll: (opts?: { offlineCache?: boolean }) => Promise<void>;
@@ -91,6 +95,7 @@ export const useApp = create<AppState>((set, get) => ({
   booted: false,
   dataset: null,
   profiles: [],
+  lyrics: [],
   mode: lsGet(LS_KEYS.mode) === 'archive' ? 'archive' : 'temporary',
   prefs: loadPrefs(),
   range: { kind: 'all' },
@@ -113,6 +118,11 @@ export const useApp = create<AppState>((set, get) => ({
         }
       } catch {
         set({ saveError: '无法读取本地档案（浏览器可能禁用了存储）' });
+      }
+      try {
+        set({ lyrics: sanitizeSnippets(await idbGet<unknown>('lyrics')) });
+      } catch {
+        /* lyrics are optional */
       }
     }
     set({ booted: true });
@@ -188,6 +198,7 @@ export const useApp = create<AppState>((set, get) => ({
     const profiles = reconcileProfiles(dataset.devices, how === 'merge' ? [...get().profiles, ...(pend.profiles ?? [])] : baseProfiles);
     set({ dataset, profiles, importUi: IDLE, range: { kind: 'all' }, version: get().version + 1 });
     if (pend.prefs) get().setPrefs(pend.prefs);
+    if (pend.lyrics?.length) set({ lyrics: mergeSnippets(get().lyrics, pend.lyrics) });
     get().showToast(message, 'good');
     void autoSave();
   },
@@ -208,6 +219,11 @@ export const useApp = create<AppState>((set, get) => ({
     void autoSave();
   },
 
+  setLyrics(fn) {
+    set({ lyrics: fn(get().lyrics) });
+    void autoSave();
+  },
+
   async setMode(m) {
     set({ mode: m });
     lsSet(LS_KEYS.mode, m);
@@ -217,15 +233,18 @@ export const useApp = create<AppState>((set, get) => ({
       get().showToast('本地档案模式已开启：耳机分析结果保存在本机浏览器中', 'good');
     } else {
       await idbDel('archive').catch(() => {});
+      await idbDel('lyrics').catch(() => {});
       set({ lastSavedAt: null });
       get().showToast('已切换到临时模式，本地档案已删除', 'info');
     }
   },
 
   async saveNow() {
-    const { dataset, profiles, mode } = get();
+    const { dataset, profiles, lyrics, mode } = get();
     if (mode !== 'archive') return;
     try {
+      if (lyrics.length) await idbSet('lyrics', lyrics);
+      else await idbDel('lyrics');
       if (!dataset) await idbDel('archive');
       else {
         const savedAt = Date.now();
@@ -251,7 +270,7 @@ export const useApp = create<AppState>((set, get) => ({
         /* ignore */
       }
     }
-    set({ dataset: null, profiles: [], mode: 'temporary', prefs: DEFAULT_PREFS, range: { kind: 'all' }, importUi: IDLE, lastSavedAt: null, saveError: null, version: get().version + 1 });
+    set({ dataset: null, profiles: [], lyrics: [], mode: 'temporary', prefs: DEFAULT_PREFS, range: { kind: 'all' }, importUi: IDLE, lastSavedAt: null, saveError: null, version: get().version + 1 });
     get().showToast('全部本地数据已清除', 'good');
   },
 
@@ -292,9 +311,9 @@ async function finishImport(h: ImportHandle, isDemo: boolean) {
 async function restoreBackupBytes(bytes: Uint8Array, base: ImportUi, password: string | undefined) {
   try {
     const payload = await decodeBackup(bytes, password);
-    const { dataset, profiles, prefs } = payloadToDataset(payload);
+    const { dataset, profiles, prefs, lyrics } = payloadToDataset(payload);
     const report = dataset.imports[dataset.imports.length - 1] ?? null;
-    useApp.setState({ importUi: { ...base, status: 'review', pending: { dataset, profiles, prefs, report } } });
+    useApp.setState({ importUi: { ...base, status: 'review', pending: { dataset, profiles, prefs, lyrics, report } } });
     if (!useApp.getState().dataset) useApp.getState().resolvePending('replace');
   } catch (e) {
     const code = e instanceof ImportError ? e.code : 'BACKUP_INVALID';

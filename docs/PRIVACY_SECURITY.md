@@ -89,7 +89,7 @@ form-action 'none'; base-uri 'self'; manifest-src 'self'
 | 位置 | 临时模式 | 本地档案模式 |
 | --- | --- | --- |
 | 内存 | 耳机记录表、设备档案 | 同左 |
-| IndexedDB `soundarchive` | 无 | `archive`：耳机记录表（列式）、设备字段（无原始标识符）、来源名称、导入统计、设备档案（名称/颜色/购买信息/照片） |
+| IndexedDB `soundarchive` | 无 | `archive`：耳机记录表（列式）、设备字段（无原始标识符）、来源名称、导入统计、设备档案（名称/颜色/购买信息/照片）；`lyrics`：用户自己粘贴的背景歌词（如有） |
 | localStorage | `sa.prefs`（主题等界面偏好）、`sa.mode` | 同左 |
 | Cache Storage | 应用程序文件（不含数据） | 同左 |
 

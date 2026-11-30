@@ -15,6 +15,7 @@ import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import type { Dataset } from '../engine/dedupe';
 import { ImportError, type ExposureEvent, type ImportReport, type RawDevice, type RecordTable, type SourceInfo } from '../engine/types';
 import type { DeviceProfile } from '../stats/profiles';
+import { sanitizeSnippets, type LyricSnippet } from '../lib/lyrics';
 import type { UiPrefs } from '../lib/themes';
 
 export const BACKUP_VERSION = 1;
@@ -45,6 +46,8 @@ export interface BackupPayload {
   };
   profiles: DeviceProfile[];
   prefs?: UiPrefs;
+  /** User-pasted lyric lines (optional). */
+  lyrics?: LyricSnippet[];
 }
 
 // ---------- base64 ----------
@@ -70,7 +73,7 @@ function dec<T extends ArrayBufferView>(s: unknown, ctor: { new (b: ArrayBuffer)
   return new ctor(buf);
 }
 
-export function makePayload(ds: Dataset, profiles: DeviceProfile[], prefs?: UiPrefs): BackupPayload {
+export function makePayload(ds: Dataset, profiles: DeviceProfile[], prefs?: UiPrefs, lyrics?: LyricSnippet[]): BackupPayload {
   const t = ds.table;
   return {
     format: 'soundarchive',
@@ -94,6 +97,7 @@ export function makePayload(ds: Dataset, profiles: DeviceProfile[], prefs?: UiPr
     },
     profiles,
     prefs,
+    ...(lyrics && lyrics.length ? { lyrics } : {}),
   };
 }
 
@@ -202,6 +206,7 @@ function validatePayload(p: BackupPayload) {
     }
   }
   if (!Array.isArray(d.imports)) throw new ImportError('BACKUP_INVALID', 'imports');
+  if (p.lyrics !== undefined && (!Array.isArray(p.lyrics) || p.lyrics.length > 1000)) throw new ImportError('BACKUP_INVALID', 'lyrics');
   if (!Array.isArray(p.profiles) || p.profiles.length > 4100) throw new ImportError('BACKUP_INVALID', 'profiles');
   for (const pr of p.profiles) {
     if (!pr || !isStr(pr.id) || !isStr(pr.name, 200) || !Array.isArray(pr.rawKeys) || !isStr(pr.modelId, 60) || !isStr(pr.color, 40)) {
@@ -216,7 +221,7 @@ function validatePayload(p: BackupPayload) {
   }
 }
 
-export function payloadToDataset(p: BackupPayload): { dataset: Dataset; profiles: DeviceProfile[]; prefs?: UiPrefs } {
+export function payloadToDataset(p: BackupPayload): { dataset: Dataset; profiles: DeviceProfile[]; prefs?: UiPrefs; lyrics: LyricSnippet[] } {
   const d = p.dataset;
   const n = d.count;
   const table: RecordTable = {
@@ -238,5 +243,6 @@ export function payloadToDataset(p: BackupPayload): { dataset: Dataset; profiles
     dataset: { table, devices: d.devices, sources: d.sources, events: d.events, imports: d.imports, isDemo: !!d.isDemo },
     profiles: p.profiles,
     prefs: p.prefs,
+    lyrics: sanitizeSnippets(p.lyrics),
   };
 }

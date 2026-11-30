@@ -359,6 +359,64 @@ textarea {
   opacity: 0.3;
 }
 
+/* ---------- Flowing lyrics behind stages ---------- */
+.lyric-drift {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 72%, transparent 100%);
+}
+.lyric-track {
+  position: absolute;
+  left: 24px;
+  right: 0;
+  top: 46%;
+  font-size: clamp(26px, 5.4vw, 80px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+@media (min-width: 640px) {
+  .lyric-track {
+    left: 48px;
+  }
+}
+.lyric-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  transform-origin: left center;
+  color: #ffffff;
+}
+.lyric-line[data-active='true'] {
+  color: color-mix(in srgb, var(--glow) 38%, #ffffff);
+  text-shadow: 0 0 48px color-mix(in srgb, var(--glow) 80%, transparent);
+}
+.lyric-caption {
+  position: absolute;
+  right: 24px;
+  bottom: 18px;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(235, 235, 245, 0.5);
+}
+@media (min-width: 640px) {
+  .lyric-caption {
+    right: 48px;
+    bottom: 22px;
+  }
+}
+
 /* ---------- Immersive (full-screen) mode ---------- */
 [data-immersive='true'] .stage {
   margin-left: calc(50% - 50vw);

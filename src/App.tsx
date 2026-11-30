@@ -21,6 +21,7 @@ const PrivacyCenter = lazy(() => import('./pages/PrivacyCenter'));
 const Settings = lazy(() => import('./pages/Settings'));
 const Guide = lazy(() => import('./pages/Guide'));
 const More = lazy(() => import('./pages/More'));
+const Lyrics = lazy(() => import('./pages/Lyrics'));
 
 export const NAV = [
   { id: 'overview', label: '总览', icon: 'home' },
@@ -29,6 +30,7 @@ export const NAV = [
   { id: 'replay', label: 'Replay 年度回顾', short: '回顾', icon: 'replay' },
   { id: 'achievements', label: '聆听成就', icon: 'medal' },
   { id: 'share', label: '分享与导出', icon: 'share' },
+  { id: 'lyrics', label: '流动歌词', icon: 'music' },
   { id: 'privacy', label: '数据与隐私中心', icon: 'shield' },
   { id: 'settings', label: '设置', icon: 'gear' },
 ] as const;
@@ -119,7 +121,7 @@ function Sidebar({ current }: { current: string }) {
 
 function TabBar({ current }: { current: string }) {
   const tabs = MOBILE_TABS.map((id) => (id === 'more' ? { id: 'more', label: '更多', icon: 'menu' } : NAV.find((n) => n.id === id)!));
-  const moreIds = ['achievements', 'share', 'privacy', 'settings', 'more', 'guide'];
+  const moreIds = ['achievements', 'share', 'lyrics', 'privacy', 'settings', 'more', 'guide'];
   return (
     <nav className="glass-strong fixed inset-x-0 bottom-0 z-40 flex border-t border-line lg:hidden" style={{ paddingBottom: 'var(--safe-bottom)', paddingLeft: 'var(--safe-left)', paddingRight: 'var(--safe-right)' }} aria-label="主导航">
       {tabs.map((t) => {
@@ -259,6 +261,7 @@ export function App() {
                   {page === 'settings' && <Settings />}
                   {page === 'guide' && <Guide />}
                   {page === 'more' && <More />}
+                  {page === 'lyrics' && <Lyrics />}
                 </motion.div>
               </AnimatePresence>
             </Suspense>

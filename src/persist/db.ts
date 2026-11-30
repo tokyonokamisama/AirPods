@@ -2,6 +2,7 @@
  * Tiny IndexedDB key-value wrapper. Only used in 本地档案模式 (opt-in).
  * Stored keys:
  *   archive  – { dataset (headphone records only), profiles, savedAt }
+ *   lyrics   – lyric lines the user pasted for the flowing stage background
  * Nothing else from the Health export is ever stored.
  */
 const DB_NAME = 'soundarchive';

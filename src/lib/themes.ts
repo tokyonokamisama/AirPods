@@ -6,6 +6,7 @@
  */
 import { MAX_COLORS, MODEL_BY_ID } from '../engine/catalog';
 import { mix } from './palette';
+import type { LyricsLevel } from './lyrics';
 
 export type ThemeId = 'midnight' | 'snow' | 'sakura' | 'ocean' | 'forest' | 'lavender' | 'titanium' | 'aurora' | 'adaptive';
 export type Appearance = 'system' | 'light' | 'dark';
@@ -18,9 +19,11 @@ export interface UiPrefs {
   /** 0.35 … 0.95 — card opacity. */
   glass: number;
   motion: MotionLevel;
+  /** Flowing background lyrics on stages (user-supplied lines only). */
+  lyricsBg: LyricsLevel;
 }
 
-export const DEFAULT_PREFS: UiPrefs = { theme: 'midnight', appearance: 'dark', accent: null, glass: 0.62, motion: 'full' };
+export const DEFAULT_PREFS: UiPrefs = { theme: 'midnight', appearance: 'dark', accent: null, glass: 0.62, motion: 'full', lyricsBg: 'subtle' };
 
 interface Variant {
   bg0: string;

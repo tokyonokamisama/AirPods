@@ -182,7 +182,7 @@ export default function ShareStudio() {
   const exportBackup = async (kind: 'soundarchive' | 'json') => {
     setBusy(kind);
     try {
-      const payload = makePayload(m.dataset, m.profiles, prefs);
+      const payload = makePayload(m.dataset, m.profiles, prefs, useApp.getState().lyrics);
       if (kind === 'json') {
         await saveBlob(new Blob([JSON.stringify(payload)], { type: 'application/json' }), `SoundArchive-backup-${stamp()}.json`);
       } else {

@@ -33,6 +33,17 @@ describe('backup format', () => {
     expect(Array.from(back.dataset.table.start)).toEqual(Array.from(ds.table.start));
     expect(Array.from(back.dataset.table.value)).toEqual(Array.from(ds.table.value));
     expect(back.profiles.find((p) => p.name === '通勤耳机')?.purchase?.price).toBe(1899);
+    expect(back.lyrics).toEqual([]);
+  });
+
+  it('carries user lyric lines in the backup and drops malformed ones', async () => {
+    const ds = await dataset();
+    const lyrics = [{ id: 'ly1', title: '测试歌曲', text: '测试第一句\n测试第二句', deviceId: 'p:x', createdAt: 5 }];
+    const payload = makePayload(ds, reconcileProfiles(ds.devices, []), undefined, lyrics);
+    const back = payloadToDataset(await decodeBackup(await encodeBackup(payload)));
+    expect(back.lyrics).toEqual([{ id: 'ly1', title: '测试歌曲', artist: undefined, text: '测试第一句\n测试第二句', deviceId: 'p:x', createdAt: 5 }]);
+    const bad = payloadToDataset({ ...payload, lyrics: [{ id: 'z', title: 7 }] as never });
+    expect(bad.lyrics).toEqual([]);
   });
 
   it('encrypts with a password (AES-GCM) and rejects a wrong one', async () => {

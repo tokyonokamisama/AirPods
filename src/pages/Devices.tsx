@@ -271,7 +271,7 @@ function DeviceDetail({ index }: { index: number }) {
   return (
     <div className="space-y-16 sm:space-y-24">
       {/* STAGE */}
-      <Stage glow={glow} data-testid="device-showcase">
+      <Stage glow={glow} lyricsFor={p.id} data-testid="device-showcase">
         <div className="grid items-center gap-4 px-6 pb-10 pt-8 sm:px-12 sm:py-16 lg:grid-cols-[1fr_1.05fr] lg:gap-0">
           <div className="relative z-10 order-2 min-w-0 lg:order-1">
             <div className="flex flex-wrap items-center gap-2">
