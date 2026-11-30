@@ -8,10 +8,14 @@ test('flowing lyrics: add a snippet, see it behind the stage, turn it off', asyn
   await expect(page.locator('[data-testid=hero]')).toBeVisible();
   // Demo shows original sample lines.
   await expect(page.locator('[data-testid=hero] [data-testid=lyric-drift]')).toContainText('SoundArchive 原创');
-  // The lines really flow: the highlighted line changes within a few seconds.
-  const active = page.locator('[data-testid=hero] .lyric-line[data-active=true]');
-  const first = await active.innerText();
-  await expect.poll(() => active.innerText(), { timeout: 8000 }).not.toBe(first);
+  // The lines really flow: rows move sideways over time, in both directions.
+  const rowX = (i: number) => page.locator('[data-testid=hero] .lyric-row-inner').nth(i).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  const [a0, b0] = [await rowX(0), await rowX(1)];
+  await page.waitForTimeout(1500);
+  const [a1, b1] = [await rowX(0), await rowX(1)];
+  expect(a1).toBeLessThan(a0); // first row flows to the left
+  expect(b1).not.toBe(b0); // second row flows too (reverse direction)
+  await expect(page.locator('[data-testid=page-lyrics]')).toHaveCount(1); // faint layer across the page background
 
   await page.goto('/#/lyrics');
   await expect(page.locator('[data-testid=lyrics-stage]')).toBeVisible();
@@ -35,6 +39,7 @@ test('flowing lyrics: add a snippet, see it behind the stage, turn it off', asyn
   await page.goto('/#/overview');
   await expect(page.locator('[data-testid=hero]')).toBeVisible();
   await expect(page.locator('[data-testid=hero] [data-testid=lyric-drift]')).toHaveCount(0);
+  await expect(page.locator('[data-testid=page-lyrics]')).toHaveCount(0);
 
   await page.goto('/#/lyrics');
   await page.locator('[data-testid=lyric-delete]').click();
@@ -45,6 +50,7 @@ test('real data without lyrics shows a quiet "add lyrics" link on the stage', as
   await importFromLanding(page, 'single.zip');
   await waitOverview(page);
   await expect(page.locator('[data-testid=hero] [data-testid=lyric-drift]')).toHaveCount(0);
+  await expect(page.locator('[data-testid=page-lyrics]')).toHaveCount(0);
   await page.locator('[data-testid=lyric-hint]').click();
   await expect(page.locator('[data-testid=lyrics-stage]')).toBeVisible();
   await page.locator('[data-testid=lyric-title]').fill('测试歌曲');

@@ -1,27 +1,18 @@
 /**
- * Flowing lyrics behind a stage, in the spirit of a full-screen lyrics view: big bold lines
- * scroll upward one at a time, the current line lit in the stage's glow colour, neighbours
- * fading out. Only lines the user pasted themselves are shown (the demo uses original
- * sample lines). Purely decorative: aria-hidden, no pointer events, pauses off-screen.
+ * Flowing lyrics as a background texture: several rows of small text scroll sideways across
+ * the whole stage (and, more faintly, across the page background), each row at its own
+ * speed, alternating direction, starting from a different line — like a wall of sound.
+ * Each song's lines end with "— title · artist".
+ *
+ * Only lines the user pasted themselves are shown (the demo uses original sample lines).
+ * Purely decorative: aria-hidden, no pointer events. The motion is a CSS transform
+ * animation (compositor only); it stands still when motion is reduced.
  */
-import { AnimatePresence, motion, useInView } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { useApp } from '../store/app';
-import { SAMPLE_SNIPPETS, pickLines, type LyricLine, type LyricsLevel } from '../lib/lyrics';
+import { SAMPLE_SNIPPETS, lyricSegments, pickLines, rowText, type LyricLine, type LyricsLevel } from '../lib/lyrics';
 import { useMotionOk } from './Stage';
 import { navigate } from '../lib/router';
-
-const STEP_MS = 3600;
-const LINE_EM = 1.9;
-const SPAN = 5;
-
-const mod = (k: number, n: number) => ((k % n) + n) % n;
-
-/** Opacity by distance from the current line: [current, ±1, … ±5]. */
-const OPACITY: Record<Exclude<LyricsLevel, 'off'>, number[]> = {
-  subtle: [0.5, 0.2, 0.12, 0.07, 0.035, 0.01],
-  vivid: [0.78, 0.34, 0.2, 0.12, 0.06, 0.02],
-};
 
 export function useStageLyrics(deviceId?: string | null): LyricLine[] {
   const lyrics = useApp((s) => s.lyrics);
@@ -29,64 +20,63 @@ export function useStageLyrics(deviceId?: string | null): LyricLine[] {
   return useMemo(() => pickLines(lyrics.length ? lyrics : isDemo ? SAMPLE_SNIPPETS : [], deviceId), [lyrics, isDemo, deviceId]);
 }
 
+type Variant = 'stage' | 'page';
+
+const ROWS: Record<Variant, number> = { stage: 6, page: 8 };
+/** Row opacity (alternating) per level and variant. */
+const OPACITY: Record<Variant, Record<Exclude<LyricsLevel, 'off'>, [number, number]>> = {
+  stage: { subtle: [0.13, 0.07], vivid: [0.26, 0.15] },
+  page: { subtle: [0.06, 0.035], vivid: [0.12, 0.07] },
+};
+
+function Marquee({ lines, level, variant }: { lines: LyricLine[]; level: Exclude<LyricsLevel, 'off'>; variant: Variant }) {
+  const motionOk = useMotionOk();
+  const segments = useMemo(() => lyricSegments(lines), [lines]);
+  const rows = ROWS[variant];
+  const [a, b] = OPACITY[variant][level];
+  const glowRow = Math.floor(rows / 2) - 1;
+  return (
+    <div className={variant === 'stage' ? 'lyric-drift' : 'page-lyrics'} data-level={level} data-motion={motionOk ? 'on' : 'off'} data-testid={variant === 'stage' ? 'lyric-drift' : 'page-lyrics'} aria-hidden="true">
+      {Array.from({ length: rows }, (_, r) => {
+        const text = rowText(segments, r);
+        // Speed ~ length: roughly 0.6–0.8 s per character (≈ 30–40 px/s), varied per row so rows drift apart.
+        const dur = Math.max(40, text.length * (0.6 + ((r * 37) % 23) / 100));
+        const style = {
+          top: `${((r + 0.5) / rows) * 100}%`,
+          opacity: r === glowRow && variant === 'stage' ? Math.min(1, a * 1.9) : r % 2 ? b : a,
+          '--dur': `${dur.toFixed(1)}s`,
+          '--delay': `${-((r * 7.3) % dur).toFixed(1)}s`,
+        } as CSSProperties;
+        return (
+          <div key={r} className="lyric-row" data-dir={r % 2 ? 'right' : 'left'} data-glow={r === glowRow && variant === 'stage' ? 'true' : undefined} style={style}>
+            <div className="lyric-row-inner">
+              <span>{text}</span>
+              <span>{text}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Lyrics flowing across a stage. `lines` / `level` override the user's own (used for previews). */
 export function LyricDrift({ deviceId, lines: given, level: forcedLevel }: { deviceId?: string | null; lines?: LyricLine[]; level?: LyricsLevel }) {
   const prefLevel = useApp((s) => s.prefs.lyricsBg ?? 'subtle');
   const level = forcedLevel ?? prefLevel;
   const own = useStageLyrics(deviceId);
   const lines = given ?? own;
-  const motionOk = useMotionOk();
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: '120px' });
-  const [i, setI] = useState(0);
-  const n = lines.length;
-  const sig = lines.map((l) => l.text).join('\n');
+  if (level === 'off' || lines.length === 0) return null;
+  return <Marquee lines={lines} level={level} variant="stage" />;
+}
 
-  // Restart from the first line when the set of lines changes.
-  useEffect(() => setI(0), [sig]);
-  useEffect(() => {
-    if (!motionOk || !inView || n < 2 || level === 'off') return;
-    const t = setInterval(() => {
-      if (!document.hidden) setI((x) => x + 1);
-    }, STEP_MS);
-    return () => clearInterval(t);
-  }, [motionOk, inView, n, level]);
-
-  if (level === 'off' || n === 0) return null;
-  const cur = lines[mod(i, n)];
-  const ks: number[] = [];
-  for (let k = i - SPAN; k <= i + SPAN + 1; k++) ks.push(k);
-  const table = OPACITY[level];
-
-  return (
-    <div ref={ref} className="lyric-drift" data-level={level} data-testid="lyric-drift" aria-hidden="true">
-      <div className="lyric-track">
-        <AnimatePresence initial={false}>
-          {ks.map((k) => {
-            const d = k - i;
-            const line = lines[mod(k, n)];
-            const opacity = table[Math.min(SPAN, Math.abs(d))];
-            return (
-              <motion.div
-                key={k}
-                className="lyric-line"
-                data-active={d === 0 ? 'true' : undefined}
-                initial={{ y: `${(d + 1) * LINE_EM}em`, opacity: 0 }}
-                animate={{ y: `${d * LINE_EM}em`, opacity, scale: d === 0 ? 1.06 : 1, filter: d === 0 ? 'blur(0px)' : 'blur(0.6px)' }}
-                exit={{ opacity: 0, y: `${(d - 1) * LINE_EM}em` }}
-                transition={motionOk ? { duration: 1.8, ease: [0.4, 0, 0.2, 1] } : { duration: 0 }}
-              >
-                {line.text}
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-      </div>
-      <div className="lyric-caption">
-        ♪ {cur.title || '未命名'}
-        {cur.artist ? ` · ${cur.artist}` : ''}
-      </div>
-    </div>
-  );
+/** Very faint lyrics flowing across the whole page background (behind every section). */
+export function PageLyrics() {
+  const level = useApp((s) => s.prefs.lyricsBg ?? 'subtle');
+  const hasData = useApp((s) => !!s.dataset);
+  const lines = useStageLyrics();
+  if (!hasData || level === 'off' || lines.length === 0) return null;
+  return <Marquee lines={lines} level={level} variant="page" />;
 }
 
 /** Small link on a stage inviting the user to add lyrics (real data, none added yet). */

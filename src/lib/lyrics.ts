@@ -122,3 +122,38 @@ export function pickLines(snippets: LyricSnippet[], deviceId?: string | null): L
   for (const s of chosen) for (const text of splitLines(s.text)) out.push({ text, title: s.title, artist: s.artist });
   return out;
 }
+
+// ---------- Marquee text (horizontal flowing rows) ----------
+
+const GAP = '  ';
+const SONG_GAP = '   ♪   ';
+
+/** Group consecutive lines of the same song into one segment ending with its credit. */
+export function lyricSegments(lines: LyricLine[]): string[] {
+  const out: string[] = [];
+  let cur: LyricLine[] = [];
+  const flush = () => {
+    if (!cur.length) return;
+    const { title, artist } = cur[0];
+    const credit = title ? `— ${title}${artist ? ` · ${artist}` : ''}` : '';
+    out.push([cur.map((l) => l.text).join(GAP), credit].filter(Boolean).join(GAP));
+    cur = [];
+  };
+  for (const l of lines) {
+    if (cur.length && (cur[0].title !== l.title || cur[0].artist !== l.artist)) flush();
+    cur.push(l);
+  }
+  flush();
+  return out;
+}
+
+/** Text for one row: segments rotated by `offset`, repeated until it is long enough to loop seamlessly. */
+export function rowText(segments: string[], offset: number, minChars = 140): string {
+  if (!segments.length) return '';
+  const n = segments.length;
+  const rotated = Array.from({ length: n }, (_, i) => segments[(i + offset) % n]);
+  let text = rotated.join(SONG_GAP);
+  const unit = text;
+  while (text.length < minChars) text += SONG_GAP + unit;
+  return text;
+}

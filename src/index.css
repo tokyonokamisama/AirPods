@@ -359,70 +359,79 @@ textarea {
   opacity: 0.3;
 }
 
-/* ---------- Flowing lyrics behind stages ---------- */
+/* ---------- Flowing lyrics (horizontal rows, background texture) ---------- */
+.lyric-drift,
+.page-lyrics {
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
 .lyric-drift {
   position: absolute;
   inset: 0;
   z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 62%, transparent 92%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 62%, transparent 92%);
+  /* soft fade at the left/right edges of the stage */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
-.lyric-track {
-  position: absolute;
-  /* Phones: across the top of the stage; the next lines rise from behind the product. */
-  left: 16px;
-  right: 16px;
-  top: 34px;
-  font-size: clamp(17px, 2.1vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+.page-lyrics {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
 }
-/* Desktop: the right half of the stage, away from the text. The current line sits above the
-   product; the following lines wait behind it and rise out of it, like sound from the headphones. */
+/* Keep the page layer out of the sidebar (desktop), except in full-screen mode. */
 @media (min-width: 1024px) {
-  .lyric-track {
-    left: 50%;
-    right: 1%;
-    top: 15%;
+  .page-lyrics {
+    left: 248px;
+  }
+  [data-immersive='true'] .page-lyrics {
+    left: 0;
   }
 }
-.lyric-line {
+.lyric-row {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  text-align: center;
+  transform: translateY(-50%);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transform-origin: center center;
-  color: #ffffff;
-}
-.lyric-line[data-active='true'] {
-  color: color-mix(in srgb, var(--glow) 38%, #ffffff);
-  text-shadow: 0 0 24px color-mix(in srgb, var(--glow) 70%, transparent);
-}
-.lyric-caption {
-  position: absolute;
-  right: 24px;
-  bottom: 18px;
-  max-width: 60%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.02em;
-  color: rgba(235, 235, 245, 0.5);
+  line-height: 1.3;
+  color: var(--text-1);
+  font-size: clamp(15px, 1.5vw, 22px);
 }
-@media (min-width: 640px) {
-  .lyric-caption {
-    right: 48px;
-    bottom: 22px;
+.page-lyrics .lyric-row {
+  font-size: clamp(14px, 1.2vw, 18px);
+}
+.lyric-row[data-glow='true'] {
+  color: color-mix(in srgb, var(--glow) 45%, #ffffff);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--glow) 60%, transparent);
+}
+.lyric-row-inner {
+  display: inline-flex;
+  will-change: transform;
+  animation: lyric-marquee var(--dur, 60s) linear var(--delay, 0s) infinite;
+}
+.lyric-row[data-dir='right'] .lyric-row-inner {
+  animation-direction: reverse;
+}
+.lyric-row-inner > span {
+  padding-right: 3em;
+}
+[data-motion='off'] .lyric-row-inner {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lyric-row-inner {
+    animation: none;
+  }
+}
+@keyframes lyric-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }
 

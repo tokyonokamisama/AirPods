@@ -11,6 +11,7 @@ import { Landing } from './pages/Landing';
 import { RangePicker } from './ui/RangePicker';
 import { FullscreenButton, ImmersiveBar, useImmersiveEffects } from './ui/Immersive';
 import { applyUpdate, useUpdateReady } from './lib/swUpdate';
+import { PageLyrics } from './ui/LyricDrift';
 
 const Overview = lazy(() => import('./pages/Overview').then((m) => ({ default: m.Overview })));
 const Devices = lazy(() => import('./pages/Devices'));
@@ -302,6 +303,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion={reducedMotion}>
       <Background />
+      <PageLyrics />
       {content}
       <ImportSheet />
       <ToastView />
