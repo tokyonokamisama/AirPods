@@ -7,6 +7,10 @@ test('flowing lyrics: add a snippet, see it behind the stage, turn it off', asyn
   await expect(page.locator('[data-testid=hero]')).toBeVisible();
   // Demo shows original sample lines.
   await expect(page.locator('[data-testid=hero] [data-testid=lyric-drift]')).toContainText('SoundArchive 原创');
+  // The lines really flow: the highlighted line changes within a few seconds.
+  const active = page.locator('[data-testid=hero] .lyric-line[data-active=true]');
+  const first = await active.innerText();
+  await expect.poll(() => active.innerText(), { timeout: 8000 }).not.toBe(first);
 
   await page.goto('/#/lyrics');
   await expect(page.locator('[data-testid=lyrics-stage]')).toBeVisible();

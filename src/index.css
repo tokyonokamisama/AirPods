@@ -367,35 +367,43 @@ textarea {
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 6%, #000 30%, #000 70%, transparent 94%);
+  mask-image: linear-gradient(180deg, transparent 6%, #000 30%, #000 70%, transparent 94%);
 }
 .lyric-track {
   position: absolute;
-  left: 24px;
-  right: 0;
-  top: 46%;
-  font-size: clamp(26px, 5.4vw, 80px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.12;
+  /* Phones: behind the product image at the top of the stage. */
+  left: 16px;
+  right: 16px;
+  top: 24%;
+  font-size: clamp(17px, 2.1vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
-@media (min-width: 640px) {
+/* Desktop: the right half of the stage, behind the product / visual, away from the text. */
+@media (min-width: 1024px) {
   .lyric-track {
-    left: 48px;
+    left: 50%;
+    right: 1%;
+    top: 50%;
   }
 }
 .lyric-line {
   position: absolute;
   left: 0;
+  right: 0;
   top: 0;
+  text-align: center;
   white-space: nowrap;
-  transform-origin: left center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform-origin: center center;
   color: #ffffff;
 }
 .lyric-line[data-active='true'] {
   color: color-mix(in srgb, var(--glow) 38%, #ffffff);
-  text-shadow: 0 0 48px color-mix(in srgb, var(--glow) 80%, transparent);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--glow) 70%, transparent);
 }
 .lyric-caption {
   position: absolute;

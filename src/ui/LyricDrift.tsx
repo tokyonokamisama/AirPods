@@ -10,15 +10,16 @@ import { useApp } from '../store/app';
 import { SAMPLE_SNIPPETS, pickLines, type LyricLine, type LyricsLevel } from '../lib/lyrics';
 import { useMotionOk } from './Stage';
 
-const STEP_MS = 4200;
-const LINE_EM = 1.32;
+const STEP_MS = 3600;
+const LINE_EM = 1.9;
+const SPAN = 5;
 
 const mod = (k: number, n: number) => ((k % n) + n) % n;
 
-/** Opacity by distance from the current line: [current, ±1, ±2, ±3]. */
+/** Opacity by distance from the current line: [current, ±1, … ±5]. */
 const OPACITY: Record<Exclude<LyricsLevel, 'off'>, number[]> = {
-  subtle: [0.28, 0.06, 0.035, 0.015],
-  vivid: [0.5, 0.13, 0.07, 0.03],
+  subtle: [0.5, 0.2, 0.12, 0.07, 0.035, 0.01],
+  vivid: [0.78, 0.34, 0.2, 0.12, 0.06, 0.02],
 };
 
 export function useStageLyrics(deviceId?: string | null): LyricLine[] {
@@ -52,7 +53,7 @@ export function LyricDrift({ deviceId, lines: given, level: forcedLevel }: { dev
   if (level === 'off' || n === 0) return null;
   const cur = lines[mod(i, n)];
   const ks: number[] = [];
-  for (let k = i - 3; k <= i + 4; k++) ks.push(k);
+  for (let k = i - SPAN; k <= i + SPAN + 1; k++) ks.push(k);
   const table = OPACITY[level];
 
   return (
@@ -62,16 +63,16 @@ export function LyricDrift({ deviceId, lines: given, level: forcedLevel }: { dev
           {ks.map((k) => {
             const d = k - i;
             const line = lines[mod(k, n)];
-            const opacity = table[Math.min(3, Math.abs(d))];
+            const opacity = table[Math.min(SPAN, Math.abs(d))];
             return (
               <motion.div
                 key={k}
                 className="lyric-line"
                 data-active={d === 0 ? 'true' : undefined}
                 initial={{ y: `${(d + 1) * LINE_EM}em`, opacity: 0 }}
-                animate={{ y: `${d * LINE_EM}em`, opacity, scale: d === 0 ? 1 : 0.92, filter: d === 0 ? 'blur(0px)' : 'blur(2px)' }}
+                animate={{ y: `${d * LINE_EM}em`, opacity, scale: d === 0 ? 1.06 : 1, filter: d === 0 ? 'blur(0px)' : 'blur(0.6px)' }}
                 exit={{ opacity: 0, y: `${(d - 1) * LINE_EM}em` }}
-                transition={motionOk ? { duration: 1.2, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
+                transition={motionOk ? { duration: 1.8, ease: [0.4, 0, 0.2, 1] } : { duration: 0 }}
               >
                 {line.text}
               </motion.div>
