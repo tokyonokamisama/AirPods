@@ -138,7 +138,7 @@ npm run dev          # 开发服务器
 npm run build        # 类型检查 + 生产构建 + 构建产物网络审计
 npm run serve        # 预览 dist/（http://localhost:4173）
 npm test             # 单元测试（86 项）
-npm run test:e2e     # 端到端测试（42 项，需先 build）
+npm run test:e2e     # 端到端测试（43 项，需先 build）
 npm run package      # 打包离线发布 zip
 ```
 

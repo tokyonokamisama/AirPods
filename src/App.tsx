@@ -303,7 +303,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion={reducedMotion}>
       <Background />
-      <PageLyrics />
+      <PageLyrics sidebar={!!dataset && !immersive && page !== 'replay'} />
       {content}
       <ImportSheet />
       <ToastView />

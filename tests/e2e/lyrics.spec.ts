@@ -60,3 +60,14 @@ test('real data without lyrics shows a quiet "add lyrics" link on the stage', as
   await expect(page.locator('[data-testid=hero] [data-testid=lyric-drift]')).toContainText('测试第一句');
   await expect(page.locator('[data-testid=lyric-hint]')).toHaveCount(0);
 });
+
+test('page lyrics fill the full width where there is no sidebar (Replay)', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-testid=demo-button]').click();
+  await expect(page.locator('[data-testid=hero]')).toBeVisible();
+  const left = async () => (await page.locator('[data-testid=page-lyrics]').boundingBox())!.x;
+  expect(await left()).toBe(248); // desktop page with sidebar: starts right of it
+  await page.goto('/#/replay');
+  await expect(page.locator('[data-testid=page-lyrics]')).toHaveCount(1);
+  expect(await left()).toBe(0); // Replay has no sidebar: edge to edge
+});

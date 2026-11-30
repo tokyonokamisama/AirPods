@@ -379,13 +379,11 @@ textarea {
   inset: 0;
   z-index: 1;
 }
-/* Keep the page layer out of the sidebar (desktop), except in full-screen mode. */
+/* Keep the page layer out of the sidebar — only when the sidebar is actually shown
+   (desktop pages with data; not Replay, the landing page or full-screen mode). */
 @media (min-width: 1024px) {
-  .page-lyrics {
+  .page-lyrics[data-sidebar='true'] {
     left: 248px;
-  }
-  [data-immersive='true'] .page-lyrics {
-    left: 0;
   }
 }
 .lyric-row {
