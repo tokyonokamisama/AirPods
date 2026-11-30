@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../store/app';
 import { SAMPLE_SNIPPETS, pickLines, type LyricLine, type LyricsLevel } from '../lib/lyrics';
 import { useMotionOk } from './Stage';
+import { navigate } from '../lib/router';
 
 const STEP_MS = 3600;
 const LINE_EM = 1.9;
@@ -85,5 +86,18 @@ export function LyricDrift({ deviceId, lines: given, level: forcedLevel }: { dev
         {cur.artist ? ` · ${cur.artist}` : ''}
       </div>
     </div>
+  );
+}
+
+/** Small link on a stage inviting the user to add lyrics (real data, none added yet). */
+export function LyricHint() {
+  const has = useApp((s) => s.lyrics.length > 0);
+  const show = useApp((s) => !!s.dataset && !s.dataset.isDemo);
+  const level = useApp((s) => s.prefs.lyricsBg ?? 'subtle');
+  if (has || !show || level === 'off') return null;
+  return (
+    <button onClick={() => navigate('lyrics')} className="lyric-hint immersive-hide" data-testid="lyric-hint">
+      ♪ 添加背景歌词
+    </button>
   );
 }

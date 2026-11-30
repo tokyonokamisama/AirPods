@@ -367,26 +367,27 @@ textarea {
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 6%, #000 30%, #000 70%, transparent 94%);
-  mask-image: linear-gradient(180deg, transparent 6%, #000 30%, #000 70%, transparent 94%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 62%, transparent 92%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 62%, transparent 92%);
 }
 .lyric-track {
   position: absolute;
-  /* Phones: behind the product image at the top of the stage. */
+  /* Phones: across the top of the stage; the next lines rise from behind the product. */
   left: 16px;
   right: 16px;
-  top: 24%;
+  top: 34px;
   font-size: clamp(17px, 2.1vw, 30px);
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
-/* Desktop: the right half of the stage, behind the product / visual, away from the text. */
+/* Desktop: the right half of the stage, away from the text. The current line sits above the
+   product; the following lines wait behind it and rise out of it, like sound from the headphones. */
 @media (min-width: 1024px) {
   .lyric-track {
     left: 50%;
     right: 1%;
-    top: 50%;
+    top: 15%;
   }
 }
 .lyric-line {
@@ -422,6 +423,31 @@ textarea {
   .lyric-caption {
     right: 48px;
     bottom: 22px;
+  }
+}
+
+.lyric-hint {
+  position: absolute;
+  z-index: 20;
+  right: 20px;
+  bottom: 16px;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(235, 235, 245, 0.62);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: color 0.2s, background 0.2s;
+}
+.lyric-hint:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+@media (min-width: 640px) {
+  .lyric-hint {
+    right: 40px;
+    bottom: 20px;
   }
 }
 

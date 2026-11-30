@@ -10,6 +10,7 @@ import { ImportSheet } from './pages/ImportSheet';
 import { Landing } from './pages/Landing';
 import { RangePicker } from './ui/RangePicker';
 import { FullscreenButton, ImmersiveBar, useImmersiveEffects } from './ui/Immersive';
+import { applyUpdate, useUpdateReady } from './lib/swUpdate';
 
 const Overview = lazy(() => import('./pages/Overview').then((m) => ({ default: m.Overview })));
 const Devices = lazy(() => import('./pages/Devices'));
@@ -56,6 +57,31 @@ function Background() {
       <div className="blob b3" />
       <div className="grain" />
     </div>
+  );
+}
+
+function UpdateBanner() {
+  const ready = useUpdateReady();
+  return (
+    <AnimatePresence>
+      {ready && (
+        <motion.div
+          initial={{ opacity: 0, y: -16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -16 }}
+          className="glass-strong fixed left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full py-2 pl-5 pr-2 text-[14px]"
+          style={{ top: 'calc(12px + var(--safe-top))' }}
+          role="status"
+          data-testid="update-banner"
+        >
+          <Icon name="sparkle" size={16} className="text-accent" />
+          新版本已就绪
+          <button onClick={applyUpdate} className="rounded-full bg-accent px-4 py-1.5 text-[13px] font-semibold text-white">
+            更新
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -279,6 +305,7 @@ export function App() {
       {content}
       <ImportSheet />
       <ToastView />
+      <UpdateBanner />
     </MotionConfig>
   );
 }

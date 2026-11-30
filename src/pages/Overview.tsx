@@ -85,7 +85,7 @@ export function Overview() {
       )}
 
       {/* STAGE */}
-      <Stage glow={glow} data-testid="hero">
+      <Stage glow={glow} lyricsHint data-testid="hero">
         <div className="grid items-center gap-4 px-6 pb-10 pt-8 sm:px-12 sm:pb-14 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-0 lg:py-20">
           <div className="relative z-10 min-w-0">
             <div className="eyebrow">全部耳机 · 累计记录聆听时长 · {r.label}</div>
