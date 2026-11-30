@@ -15,5 +15,6 @@ export function deviceGlow(p: DeviceProfile | null | undefined): string {
   const m = MODEL_BY_ID[p.modelId];
   if (m?.family === 'airpods-max') return MAX_COLORS.find((c) => c.id === (p.maxColor ?? 'midnight'))?.glow ?? DEFAULT_GLOW;
   if (m && m.brand === 'Apple' && p.confidence !== 'unknown') return '#9db8ff';
+  if (m?.glow && p.confidence !== 'unknown') return m.glow;
   return resolveColor(p.color, true);
 }

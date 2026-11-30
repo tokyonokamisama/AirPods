@@ -75,6 +75,7 @@ export const DeviceArt = forwardRef<SVGSVGElement, ArtProps>(function DeviceArt(
       {form === 'stem' && <Stem id={id} pro={false} />}
       {form === 'stem-pro' && <Stem id={id} pro />}
       {form === 'in-ear' && <InEar id={id} tint={tint ?? model.color} />}
+      {form === 'buds-case' && <BudsCase id={id} tint={tint ?? model.color} />}
       {form === 'wired' && <Wired id={id} />}
       {form === 'generic' && <Generic id={id} tint={tint ?? '#8e8e93'} unknown={modelId === 'unknown' || confidence === 'unknown'} />}
     </svg>
@@ -233,6 +234,53 @@ function InEar({ id, tint }: { id: string; tint: string }) {
       <Shadow id={id} y={206} w={80} />
       {one(84, 112, -18)}
       {one(160, 128, 200)}
+    </g>
+  );
+}
+
+/** True-wireless earbuds sitting in an open pebble-shaped charging case (original drawing, no logos). */
+function BudsCase({ id, tint }: { id: string; tint: string }) {
+  const inner = shade(tint, -0.42);
+  const bud = (x: number, flip: 1 | -1) => (
+    <g transform={`translate(${x} 117) scale(${flip} 1)`}>
+      <ellipse cx="0" cy="0" rx="18" ry="16" fill={`url(#${id}bd)`} />
+      <ellipse cx="10" cy="-2" rx="7" ry="6" fill={shade(tint, -0.1)} />
+      <ellipse cx="-6" cy="-8" rx="7" ry="3.2" fill="#fff" opacity="0.4" />
+    </g>
+  );
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${id}bb`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={shade(tint, 0.2)} />
+          <stop offset="1" stopColor={shade(tint, -0.18)} />
+        </linearGradient>
+        <linearGradient id={`${id}bl`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={shade(tint, 0.08)} />
+          <stop offset="1" stopColor={shade(tint, -0.22)} />
+        </linearGradient>
+        <linearGradient id={`${id}bd`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={shade(tint, 0.3)} />
+          <stop offset="1" stopColor={shade(tint, -0.06)} />
+        </linearGradient>
+        <clipPath id={`${id}bc`}>
+          <rect x="0" y="0" width="240" height="124" />
+        </clipPath>
+      </defs>
+      <Shadow id={id} y={214} w={92} />
+      {/* open lid, behind */}
+      <path d="M60 120 C 60 72, 88 48, 120 48 C 152 48, 180 72, 180 120 Z" fill={`url(#${id}bl)`} />
+      <path d="M72 120 C 72 82, 95 62, 120 62 C 145 62, 168 82, 168 120 Z" fill={inner} opacity="0.5" />
+      {/* body */}
+      <path d="M62 118 H178 Q188 118 188 128 V150 C 188 186 160 204 120 204 C 80 204 52 186 52 150 V128 Q52 118 62 118 Z" fill={`url(#${id}bb)`} />
+      <ellipse cx="120" cy="124" rx="60" ry="9" fill={inner} />
+      <g clipPath={`url(#${id}bc)`}>
+        {bud(97, 1)}
+        {bud(143, -1)}
+      </g>
+      <path d="M58 131 H182" stroke="#fff" strokeOpacity="0.22" strokeWidth="1.5" />
+      <ellipse cx="92" cy="156" rx="28" ry="9" fill="#fff" opacity="0.16" />
+      <circle cx="120" cy="176" r="2.6" fill="#fff" opacity="0.85" />
     </g>
   );
 }

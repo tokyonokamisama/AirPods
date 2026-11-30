@@ -95,6 +95,9 @@ describe('identification', () => {
     expect(identifyDevice({ missing: true }).modelId).toBe('unknown');
     expect(identifyDevice({ manufacturer: 'Apple Inc.', missing: false }).modelId).toBe('unknown');
     expect(identifyDevice({ name: 'JBL Tune', missing: false }).modelId).toBe('bluetooth-generic');
+    expect(identifyDevice({ name: 'Redmi AirDots 3 Pro', missing: false }).modelId).toBe('redmi-airdots-3-pro');
+    expect(identifyDevice({ name: 'Redmi AirDots 3 Pro 原神版', missing: false }).modelId).toBe('redmi-airdots-3-pro-genshin');
+    expect(identifyDevice({ name: 'Redmi Buds 4', missing: false })).toMatchObject({ modelId: 'xiaomi-generic', confidence: 'low' });
     expect(identifyDevice({ name: 'Sony WF-1000XM4', missing: false }).modelId).toBe('sony-generic');
   });
 });

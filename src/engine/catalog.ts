@@ -9,12 +9,12 @@
  *  - If nothing matches we say "未知设备". We never guess a generation from a bare "AirPods" name.
  */
 
-export type DeviceForm = 'stem' | 'stem-pro' | 'over-ear' | 'on-ear' | 'in-ear' | 'wired' | 'generic';
+export type DeviceForm = 'stem' | 'stem-pro' | 'over-ear' | 'on-ear' | 'in-ear' | 'buds-case' | 'wired' | 'generic';
 
 export interface ModelInfo {
   id: string;
   name: string;
-  brand: 'Apple' | 'Beats' | 'Sony' | 'Bose' | 'Other';
+  brand: 'Apple' | 'Beats' | 'Sony' | 'Bose' | 'Redmi' | 'Xiaomi' | 'Other';
   family: 'airpods' | 'airpods-pro' | 'airpods-max' | 'earpods' | 'beats' | 'sony' | 'bose' | 'bluetooth' | 'wired' | 'unknown';
   form: DeviceForm;
   /** Bluetooth product IDs (hex, lowercase, no 0x). */
@@ -24,6 +24,8 @@ export interface ModelInfo {
   verified: boolean;
   /** Default illustration color. */
   color: string;
+  /** Stage spotlight colour for third-party colourways (otherwise the chart colour is used). */
+  glow?: string;
   /** Official Apple product photo (public/products/), when one exists for this model's look. */
   photo?: string;
 }
@@ -58,6 +60,10 @@ export const MODELS: ModelInfo[] = [
   { id: 'beats-generic', name: 'Beats 耳机', brand: 'Beats', family: 'beats', form: 'generic', verified: true, color: '#c2272d' },
   { id: 'sony-generic', name: 'Sony 耳机', brand: 'Sony', family: 'sony', form: 'generic', verified: true, color: '#3a3a3c' },
   { id: 'bose-generic', name: 'Bose 耳机', brand: 'Bose', family: 'bose', form: 'generic', verified: true, color: '#3a3a3c' },
+  { id: 'redmi-airdots-3-pro', name: 'Redmi AirDots 3 Pro', brand: 'Redmi', family: 'bluetooth', form: 'buds-case', verified: false, color: '#ece7de' },
+  // Themed edition: warm red / cream colourway only — the illustration contains no character art.
+  { id: 'redmi-airdots-3-pro-genshin', name: 'Redmi AirDots 3 Pro 原神版', brand: 'Redmi', family: 'bluetooth', form: 'buds-case', verified: false, color: '#d8473a', glow: '#e2583f' },
+  { id: 'xiaomi-generic', name: '小米 / Redmi 耳机', brand: 'Xiaomi', family: 'bluetooth', form: 'buds-case', verified: true, color: '#ece7de' },
   { id: 'bluetooth-generic', name: '其他蓝牙耳机', brand: 'Other', family: 'bluetooth', form: 'generic', verified: true, color: '#8e8e93' },
   { id: 'wired-generic', name: '其他有线耳机', brand: 'Other', family: 'wired', form: 'wired', verified: true, color: '#8e8e93' },
   { id: 'unknown', name: '未知设备', brand: 'Other', family: 'unknown', form: 'generic', verified: true, color: '#8e8e93' },
@@ -141,6 +147,9 @@ const NAME_RULES: { re: RegExp; modelId: string; specific: boolean }[] = [
   { re: /studio\s*pro/i, modelId: 'beats-studio-pro', specific: true },
   { re: /beats\s*x\b/i, modelId: 'beats-x', specific: true },
   { re: /beats|powerbeats/i, modelId: 'beats-generic', specific: false },
+  { re: /(airdots|redmi\s*buds)\s*3\s*pro.*(原神|genshin|可莉|klee)|(原神|genshin|可莉|klee).*(airdots|redmi\s*buds)\s*3\s*pro/i, modelId: 'redmi-airdots-3-pro-genshin', specific: true },
+  { re: /(airdots|redmi\s*buds)\s*3\s*pro/i, modelId: 'redmi-airdots-3-pro', specific: true },
+  { re: /(redmi|xiaomi|airdots|小米)/i, modelId: 'xiaomi-generic', specific: false },
   { re: /\b(sony|wh-?1000|wf-?1000|wf-|wh-|linkbuds)/i, modelId: 'sony-generic', specific: false },
   { re: /\b(bose|quietcomfort|qc\s?\d+|soundsport)/i, modelId: 'bose-generic', specific: false },
   { re: /(wired|有线|lightning|usb-?c\s*headphones|3\.5)/i, modelId: 'wired-generic', specific: false },
